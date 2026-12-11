@@ -35,6 +35,10 @@ jobs:
     needs: rules
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    # one deploy at a time; a newer push waits rather than colliding
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
