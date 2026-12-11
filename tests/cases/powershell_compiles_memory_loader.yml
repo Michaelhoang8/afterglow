@@ -1,0 +1,19 @@
+rule: powershell_compiles_memory_loader
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 02:58:45.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: "$cFIrwwpZzGzU = @\"\r\n[DllImport(\"kernel32.dll\")]\r\npublic static extern IntPtr VirtualAlloc(IntPtr\
+      \ lpAddress, uint dwSize, uint flAllocationType, uint flProtect);\r\n[DllImport(\"kernel32.dll\")]\r\npublic\
+      \ static exte"
+no_match:
+- why: imports a harmless API
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: 'Add-Type @"
+
+      [DllImport("user32.dll")] public static extern bool MessageBeep(uint t);
+
+      "@'

@@ -1,0 +1,23 @@
+rule: service_binary_in_system32_by_script
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:04:15.000
+  event:
+    Channel: Security
+    EventID: 4697
+    ServiceFileName: C:\Windows\System32\javamtsup.exe
+no_match:
+- why: svchost-hosted service
+  event:
+    Channel: Security
+    EventID: 4697
+    ServiceFileName: C:\Windows\system32\svchost.exe -k netsvcs
+- why: driver
+  event:
+    Channel: Security
+    EventID: 4697
+    ServiceFileName: C:\Windows\System32\drivers\vendor.sys
+- why: service in Program Files
+  event:
+    Channel: Security
+    EventID: 4697
+    ServiceFileName: C:\Program Files\Vendor\agent.exe

@@ -1,0 +1,15 @@
+rule: screen_capture_script
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:05:53.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: "ng.Bitmap $Width, $Height; \n            $graphic = [System.Drawing.Graphics]::FromImage($bitmap);\
+      \ \n            $graphic.CopyFromScreen($Left, $Top, 0, 0, $bitmap.Size); \n            $bitmap.Save($Filepath);\
+      \ \n            Start-Sleep -Seconds 300\n        }"
+no_match:
+- why: resizes a form
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: $form.Size = New-Object Drawing.Size(400,300)

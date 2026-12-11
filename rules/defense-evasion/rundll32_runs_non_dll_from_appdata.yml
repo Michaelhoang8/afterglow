@@ -1,0 +1,32 @@
+title: rundll32 loads a file from AppData that is not named .dll
+id: bab64292-41cb-5576-ba47-7e488169e10d
+status: experimental
+description: |
+  rundll32.exe loaded an entry point from a file in the user's AppData whose name does not end in
+   .dll (here a ".lock" file). Real DLLs are rarely named like that; payloads often are.
+references:
+- https://attack.mitre.org/techniques/T1218/011/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.defense-evasion
+- attack.t1218.011
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \rundll32.exe
+    CommandLine|contains: \AppData\
+  filter_dll:
+    CommandLine|contains:
+    - .dll,
+    - .dll",
+    - .cpl,
+    - .ocx,
+  condition: selection and not filter_dll
+falsepositives:
+- Per-user software with odd DLL names (rare)
+level: high
+related_steps:
+- 20.A

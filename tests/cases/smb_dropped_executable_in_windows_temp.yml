@@ -1,0 +1,21 @@
+rule: smb_dropped_executable_in_windows_temp
+match:
+- source: OTRF APT29 day1, NASHUA, 2020-05-02 03:10:23.626
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 11
+    Image: System
+    TargetFilename: C:\Windows\Temp\python.exe
+no_match:
+- why: installer writes to Windows\Temp
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 11
+    Image: C:\Windows\System32\msiexec.exe
+    TargetFilename: C:\Windows\Temp\setup.exe
+- why: System writes a log file
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 11
+    Image: System
+    TargetFilename: C:\Windows\Temp\trace.log

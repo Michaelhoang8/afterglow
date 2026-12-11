@@ -1,0 +1,24 @@
+title: Script takes screenshots
+id: 55c48038-ff26-5a0a-beda-47c22732d67b
+status: experimental
+description: |
+  A script captured the screen with Graphics.CopyFromScreen.
+references:
+- https://attack.mitre.org/techniques/T1113/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.collection
+- attack.t1113
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains: CopyFromScreen
+  condition: selection
+falsepositives:
+- Screenshot utilities written in PowerShell
+level: medium
+related_steps:
+- 7.A

@@ -1,0 +1,13 @@
+rule: private_key_export
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:04:56.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-PrivateKeys
+no_match:
+- why: lists certificates
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-ChildItem Cert:\CurrentUser\My | Select Subject, NotAfter

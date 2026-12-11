@@ -1,0 +1,24 @@
+rule: wmi_custom_class_storage
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:58:52.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: 'es/2019/02/state-of-the-hack-no-easy-breach-revisited.html
+
+
+      function wmidump {
+
+      $newClass = New-Object System.Management.ManagementClass("root\cimv2", [String]::Empty, $null)
+
+      $newClass["__CLASS"] = "Win32_AuditCode"
+
+      $newClass.Qualifiers.Add("Static", $true)
+
+      $newClass.Properties.Add("Code", [System.Management.Cim'
+no_match:
+- why: reads an existing class
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-WmiObject -Class Win32_OperatingSystem

@@ -1,0 +1,18 @@
+rule: wmi_subscription_runs_powershell
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 08:00:07.755
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    Destination: ' "powershell -exec bypass -Noninteractive -windowstyle hidden -e WwBTAHkAcwB0AGUAbQAuAE4AZQB0AC4AUwBlAHIAdgBpAGMAZQBQAG8AaQBuAHQATQB'
+    EventID: 20
+no_match:
+- why: consumer that writes a log
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 20
+    Destination: C:\Windows\System32\cmd.exe /c echo boot >> C:\log.txt
+- why: filter, not consumer
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 19
+    Destination: powershell

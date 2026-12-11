@@ -1,0 +1,27 @@
+title: Script reads the clipboard
+id: 833593b1-d3ff-5255-9ac2-1e6e7ae60e07
+status: experimental
+description: |
+  A script read whatever the user last copied (Get-Clipboard), often a password pasted into a
+   login box.
+references:
+- https://attack.mitre.org/techniques/T1115/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.collection
+- attack.t1115
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText:
+    - Get-Clipboard
+    - Get-Clipboard;
+  condition: selection
+falsepositives:
+- Users and scripts that legitimately read the clipboard
+level: medium
+related_steps:
+- 7.A

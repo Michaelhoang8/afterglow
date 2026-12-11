@@ -1,0 +1,24 @@
+rule: native_api_host_recon
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:57:08.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: "# This code was derived from http://www.pinvoke.net\n\nfunction comp {\n$Signature=@\"\n[DllImport(\"\
+      kernel32.dll\", SetLastError=true, CharSet=CharSet.Auto)]\nstatic extern bool GetComputerNameEx(COMPUTER_NAME_FORMAT\
+      \ NameType,string lpBuffer, ref uint lpnSize);\t\nenum COMPUTER_NAME_FORMAT\n{ComputerNameNetBIOS,Compu ...\
+      \ eturn $result\n}\nfunction domain {\n$Signature=@\"\n[DllImport(\"netapi32.dll\", SetLastError=true)]\n\
+      public static extern int NetWkstaGetInfo(string servername, int level, out IntPtr bufptr);\n[StructLayout(LayoutKind.Sequential,\
+      \ CharSet = CharSet.Unicode)]\npubl ... ction user {\n$Signature=@\"\n[DllImport(\"secur32.dll\", CharSet=CharSet.Auto,\
+      \ SetLastError=true)]\npublic static extern int GetUserNameEx (int nameFormat, string userName, ref int userNameSize);\n\
+      public static string GUN() {\nstring uname = \"                  ... DllImport(\"kernel32\", SetLastError\
+      \ = true, CharSet = System.Runtime.InteropServices.CharSet.Auto)]\nstatic extern IntPtr CreateToolhelp32Snapshot([In]UInt32\
+      \ dwFlags, [In]UInt32 th32ProcessID);\n\n[DllImport(\"kernel32\", SetLastError = true, CharSet = System.Runtime.In"
+no_match:
+- why: names the API in a comment only
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: '# GetComputerNameEx would be overkill here
+
+      $env:COMPUTERNAME'

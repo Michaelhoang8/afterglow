@@ -1,0 +1,27 @@
+title: Script looks up the domain controllers
+id: bcc06af3-73a7-56ba-91d8-7a5768747fba
+status: experimental
+description: |
+  A script asked for the domain's domain controllers (PowerView's Get-NetDomainController or the
+   .NET Domain class): the attacker finding the most valuable machine on the network.
+references:
+- https://attack.mitre.org/techniques/T1018/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.discovery
+- attack.t1018
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains:
+    - Get-NetDomainController
+    - FindAllDomainControllers
+  condition: selection
+falsepositives:
+- Admin scripts
+level: medium
+related_steps:
+- 16.A

@@ -1,0 +1,21 @@
+rule: timestomp_powershell
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:56:29.116
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 2
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    TargetFilename: C:\Users\dschrute\AppData\Roaming\Microsoft\kxwn.lock
+no_match:
+- why: Explorer updates a jump list
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 2
+    Image: C:\Windows\explorer.exe
+    TargetFilename: C:\Users\a\Documents\x.txt
+- why: PowerShell touches a jump list
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 2
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    TargetFilename: C:\Users\a\AppData\Roaming\Microsoft\Windows\Recent\CustomDestinations\A.temp

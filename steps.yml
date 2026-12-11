@@ -1,0 +1,68 @@
+# The APT29 emulation plan, step by step, as the OTRF recording ran it.
+# Wording is a short summary of MITRE's ATT&CK Evaluations APT29 plan.
+# hosts: the computers where a step leaves evidence. A step counts as
+# detected only when a rule written for it fires on one of these hosts, on
+# that day, and, where a window is given, within that window (UTC times).
+day1:
+  title: Day 1, a screensaver that wasn't
+  summary: >-
+    A user opens what looks like a Word document. It is a screensaver program with a reversed file
+    name, and it gives the attacker a remote shell. From there they steal files, escalate, dig in,
+    harvest credentials and move to a second computer.
+  steps:
+  - {id: 1.A, hosts: [SCRANTON], stage: Initial access, does: "User double-clicks a screensaver disguised as a .doc; it connects back to the attacker on port 1234"}
+  - {id: 1.B, hosts: [SCRANTON], stage: Initial access, does: "Attacker opens cmd.exe and PowerShell through the implant"}
+  - {id: 2.A, hosts: [SCRANTON], stage: Collection, does: "One-liner sweeps the profile for documents and zips them"}
+  - {id: 2.B, why_missed: "The zip left through the implant's own encrypted connection. Host logs show the connection, not what travelled over it; this needs network inspection.", hosts: [SCRANTON], stage: Exfiltration, does: "The zip leaves over the existing command channel"}
+  - {id: 3.A, hosts: [SCRANTON], stage: Defense evasion, does: "A PNG with PowerShell hidden in its pixels is downloaded"}
+  - {id: 3.B, hosts: [SCRANTON], stage: Privilege escalation, does: "UAC bypass through sdclt.exe and a hijacked folder handler; new elevated C2 over HTTPS"}
+  - {id: 3.C, window: ["02:59:00", null], hosts: [SCRANTON], stage: Defense evasion, does: "The registry keys used for the bypass are removed"}
+  - {id: 4.A, why_missed: "Unpacking a zip and moving a folder into Program Files is everyday admin work. Flagging it would bury analysts in noise.", hosts: [SCRANTON], stage: Execution, does: "Tools arrive in a zip and are unpacked into Program Files"}
+  - {id: 4.B, hosts: [SCRANTON], stage: Defense evasion, does: "The first implant is killed and its files wiped"}
+  - {id: 4.C, hosts: [SCRANTON], stage: Discovery, does: "A script surveys user, domain, OS, groups and security products"}
+  - {id: 5.A, hosts: [SCRANTON], stage: Persistence, does: "A new service is installed"}
+  - {id: 5.B, hosts: [SCRANTON], stage: Persistence, does: "A shortcut is dropped in the Startup folder"}
+  - {id: 6.A, why_missed: "The giveaway is a tool whose real name differs from its file name. This Sysmon version did not record the original file name, and the browser's password file had no audit rule.", hosts: [SCRANTON], stage: Credential access, does: "Saved browser passwords are read by a tool renamed to look like a Sysinternals utility"}
+  - {id: 6.B, hosts: [SCRANTON], stage: Credential access, does: "Certificates are exported with their private keys"}
+  - {id: 6.C, hosts: [SCRANTON], stage: Credential access, does: "Password hashes are dumped"}
+  - {id: 7.A, hosts: [SCRANTON], stage: Collection, does: "Screenshots, clipboard and keystrokes are captured"}
+  - {id: 7.B, hosts: [SCRANTON], stage: Exfiltration, does: "Files are compressed, encrypted and copied to the attacker's WebDAV share"}
+  - {id: 8.A, note: "The LDAP lookup itself left no trace (the search code was never logged and Sysmon did not record the connection). The remote PowerShell session that followed was caught.", hosts: [SCRANTON, NASHUA], stage: Discovery & lateral movement, does: "LDAP lookup of other computers, then a remote PowerShell session to the second victim"}
+  - {id: 8.B, hosts: [NASHUA], stage: Lateral movement, does: "A packed payload is copied to the second victim"}
+  - {id: 8.C, window: ["03:10:00", null], hosts: [SCRANTON, NASHUA], stage: Lateral movement, does: "PsExec runs it there with the stolen password"}
+  - {id: 9.A, hosts: [NASHUA], stage: Lateral movement, does: "More tools are uploaded to the second victim"}
+  - {id: 9.B, hosts: [NASHUA], stage: Collection, does: "Documents are found and packed into an encrypted archive"}
+  - {id: 9.C, hosts: [NASHUA], stage: Defense evasion, does: "The tools and archives are wiped"}
+  - {id: 10.A, window: ["03:18:30", null], hosts: [SCRANTON], stage: Persistence, does: "After a reboot the planted service starts the attacker's code"}
+  - {id: 10.B, window: ["03:18:30", null], hosts: [SCRANTON], stage: Persistence, does: "The Startup shortcut runs a payload kept in the registry"}
+day2:
+  title: Day 2, the hidden stream
+  summary: >-
+    A different user opens a shortcut that runs code hidden in a file's alternate data stream. The
+    attacker hides, escalates, dumps credentials, takes the domain controller's master key, steals
+    email and mails it out through OneDrive, then forges a Golden Ticket to come back.
+  steps:
+  - {id: 11.A, window: [null, "07:57:00"], hosts: [UTICA], stage: Initial access, does: "A shortcut runs PowerShell hidden in an alternate data stream; a DLL payload is set to start at logon"}
+  - {id: 12.A, hosts: [UTICA], stage: Defense evasion, does: "The payload's timestamps are copied from a System32 file"}
+  - {id: 12.B, hosts: [UTICA], stage: Discovery, does: "Installed antivirus products are listed"}
+  - {id: 12.C, hosts: [UTICA], stage: Discovery, does: "Installed software is listed from the registry"}
+  - {id: 13.A, hosts: [UTICA], stage: Discovery, does: "Computer name, through the Windows API"}
+  - {id: 13.B, hosts: [UTICA], stage: Discovery, does: "Domain name, through the Windows API"}
+  - {id: 13.C, hosts: [UTICA], stage: Discovery, does: "Current user, through the Windows API"}
+  - {id: 13.D, hosts: [UTICA], stage: Discovery, does: "Running processes, through the Windows API"}
+  - {id: 14.A, hosts: [UTICA], stage: Privilege escalation, does: "UAC bypass through sdclt.exe again"}
+  - {id: 14.B, window: [null, "08:11:40"], hosts: [UTICA], stage: Credential access, does: "A custom WMI class downloads and runs Mimikatz; passwords are stored in WMI"}
+  - {id: 15.A, hosts: [UTICA], stage: Persistence, does: "A WMI event subscription runs PowerShell at every logon"}
+  - {id: 16.A, hosts: [UTICA], stage: Discovery, does: "The domain controller is identified"}
+  - {id: 16.B, hosts: [UTICA], stage: Discovery, does: "The domain's security identifier is read through the API"}
+  - {id: 16.C, hosts: [UTICA, NEWYORK], stage: Lateral movement, does: "Stolen credentials open a remote PowerShell session to the domain controller"}
+  - {id: 16.D, hosts: [UTICA, NEWYORK], stage: Credential access, does: "Mimikatz is copied there and dumps the krbtgt hash"}
+  - {id: 17.A, hosts: [UTICA], stage: Collection, does: "Email is read from Outlook"}
+  - {id: 17.B, why_missed: "Copying one document into a new folder is too ordinary to alert on by itself. The zipping that followed was caught.", hosts: [UTICA], stage: Collection, does: "A file of interest is staged"}
+  - {id: 17.C, hosts: [UTICA], stage: Collection, does: "It is zipped and disguised with GIF magic bytes"}
+  - {id: 18.A, hosts: [UTICA], stage: Exfiltration, does: "A drive is mapped to an outside OneDrive account and the file copied out"}
+  - {id: 19.A, hosts: [UTICA], stage: Defense evasion, does: "SDelete is loaded into PowerShell's memory to wipe the tools"}
+  - {id: 19.B, hosts: [UTICA], stage: Defense evasion, does: "More files wiped the same way"}
+  - {id: 19.C, hosts: [UTICA], stage: Defense evasion, does: "More files wiped the same way"}
+  - {id: 20.A, window: ["08:11:40", null], hosts: [UTICA], stage: Persistence, does: "After a reboot the DLL payload and WMI subscription fire"}
+  - {id: 20.B, hosts: [UTICA, SCRANTON], stage: Lateral movement & persistence, does: "A forged Golden Ticket opens a session to a new victim, where an account is created"}

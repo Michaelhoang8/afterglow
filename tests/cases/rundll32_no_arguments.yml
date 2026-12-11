@@ -1,0 +1,17 @@
+rule: rundll32_no_arguments
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:19:14.525
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    CommandLine: rundll32.exe
+    EventID: 1
+    Image: C:\Windows\System32\rundll32.exe
+no_match:
+- why: rundll32 with a DLL
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\rundll32.exe
+    CommandLine: rundll32.exe shell32.dll,Control_RunDLL
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''

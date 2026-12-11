@@ -1,0 +1,30 @@
+title: Script creates a custom WMI class
+id: 15842439-b608-530b-aa33-6398f3b70731
+status: experimental
+description: |
+  A script defined a new WMI class. Attackers use custom classes as hiding places for code or stolen
+   data, out of sight of the file system.
+references:
+- https://attack.mitre.org/techniques/T1047/
+- https://attack.mitre.org/techniques/T1027/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.persistence
+- attack.t1047
+- attack.defense-evasion
+- attack.t1027
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - ManagementClass
+    - __CLASS
+  condition: selection
+falsepositives:
+- Software installers that register WMI providers
+level: high
+related_steps:
+- 14.B

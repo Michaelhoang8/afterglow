@@ -1,0 +1,17 @@
+rule: webdav_to_ip_address
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:08:50.846
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    CommandLine: rundll32.exe C:\windows\system32\davclnt.dll,DavSetCookie 192.168.0.4 http://192.168.0.4/webdav
+    EventID: 1
+    Image: C:\Windows\System32\rundll32.exe
+no_match:
+- why: WebDAV to a named server
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\rundll32.exe
+    CommandLine: rundll32.exe C:\windows\system32\davclnt.dll,DavSetCookie files.example.com https://files.example.com/dav
+    ParentImage: C:\Windows\System32\svchost.exe
+    ParentCommandLine: ''

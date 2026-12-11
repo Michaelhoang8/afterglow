@@ -1,0 +1,24 @@
+rule: lsass_full_access
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:05:16.623
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 10
+    GrantedAccess: '0x1f3fff'
+    SourceImage: C:\windows\system32\WindowsPowerShell\v1.0\PowerShell.exe
+    TargetImage: C:\windows\system32\lsass.exe
+no_match:
+- why: Defender scans LSASS
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 10
+    SourceImage: C:\ProgramData\Microsoft\Windows Defender\Platform\4.18\MsMpEng.exe
+    TargetImage: C:\Windows\system32\lsass.exe
+    GrantedAccess: '0x1fffff'
+- why: query-only access
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 10
+    SourceImage: C:\Tools\procexp.exe
+    TargetImage: C:\Windows\system32\lsass.exe
+    GrantedAccess: '0x1000'

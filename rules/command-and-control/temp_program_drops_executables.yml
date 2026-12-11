@@ -1,0 +1,26 @@
+title: Program running from Windows\Temp drops more programs
+id: b25d2fdd-51f5-54da-9c68-27ae7107d219
+status: experimental
+description: |
+  A program that is itself running out of C:\Windows\Temp wrote further executables there. An
+   implant pulling down its tools looks exactly like this.
+references:
+- https://attack.mitre.org/techniques/T1105/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.command-and-control
+- attack.t1105
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    Image|startswith: C:\Windows\Temp\
+    TargetFilename|endswith: .exe
+  condition: selection
+falsepositives:
+- Installers that unpack into Windows\Temp
+level: high
+related_steps:
+- 9.A

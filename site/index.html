@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>afterglow: what an intrusion leaves behind</title>
+<meta name="description" content="Two days of a recorded APT29 intrusion replayed through 48 Sigma detection rules: every alert, the attack's process tree, ATT&CK coverage, and the rules themselves.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2310141f'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23f4a62a'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Bricolage"; src: url(fonts/bricolage-grotesque-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Bricolage"; src: url(fonts/bricolage-grotesque-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Bricolage"; src: url(fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Martian"; src: url(fonts/martian-mono-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Martian"; src: url(fonts/martian-mono-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --night: #10141f; --panel: #171d2b; --panel-2: #1d2536; --line: #2a3448;
+  --text: #e9edf5; --muted: #a3aec2; --faint: #6f7b92;
+  /* the thermal ramp: cold noise to white-hot detection */
+  --cold: #22264d; --violet: #55207a; --magenta: #a3286e; --ember: #e2553a; --amber: #f4a62a; --hot: #fff2bf;
+  --focus: #7fb2ff;
+}
+* { box-sizing: border-box; }
+html { background: var(--night); color: var(--text); scroll-behavior: smooth; }
+body { margin: 0; font: 400 17px/1.6 "Bricolage", system-ui, sans-serif; }
+a { color: var(--amber); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
+.mono, code, pre { font-family: "Martian", ui-monospace, monospace; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+@media (max-width: 700px) { .wrap { padding: 0 18px; } }
+
+header.bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; flex-wrap: wrap; }
+.mark { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 10px; }
+.mark i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, var(--hot) 0 25%, var(--amber) 45%, var(--ember) 70%, transparent 72%); box-shadow: 0 0 14px var(--ember); }
+nav.top { display: flex; gap: 22px; flex-wrap: wrap; font-size: 15px; }
+nav.top a { color: var(--muted); text-decoration: none; }
+nav.top a:hover { color: var(--text); }
+
+.hero { padding: 36px 0 18px; }
+h1 { font-weight: 800; font-size: clamp(38px, 5.6vw, 72px); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 18px; max-width: 14ch; }
+.lede { max-width: 66ch; color: var(--muted); font-size: 19px; margin: 0 0 14px; }
+.facts { max-width: 74ch; margin: 0; font-size: 17px; }
+.facts b { font-family: "Martian"; font-weight: 600; font-size: 15px; color: var(--hot); }
+
+/* ---------------------------------------------------------------- thermal strip */
+.thermal { margin: 34px 0 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 14px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.tabs button { font: 600 15px "Bricolage"; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--night); background: var(--amber); border-color: var(--amber); }
+.daysummary { color: var(--muted); font-size: 15px; max-width: 80ch; margin: 0 0 14px; }
+.strip { position: relative; }
+.strip canvas { display: block; width: 100%; }
+.legend { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.ramp { display: inline-block; width: 160px; height: 8px; border-radius: 4px; vertical-align: middle; margin: 0 8px; background: linear-gradient(90deg, var(--cold), var(--violet), var(--magenta), var(--ember), var(--amber)); }
+.ember-key { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 8px var(--amber); vertical-align: -1px; margin-right: 6px; }
+.tip { position: absolute; pointer-events: none; background: var(--night); border: 1px solid var(--amber); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.35; max-width: 320px; z-index: 5; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+.tip .t { font-family: "Martian"; font-size: 11px; color: var(--muted); }
+
+section { padding: 64px 0 8px; }
+h2 { font-weight: 800; font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 10px; }
+.sub { color: var(--muted); max-width: 70ch; margin: 0 0 26px; }
+
+/* ---------------------------------------------------------------- steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.step { display: grid; grid-template-columns: 74px 1fr minmax(250px, 34%); gap: 18px; padding: 14px 16px; background: var(--panel); border-left: 4px solid var(--cold); align-items: start; }
+.step:first-child { border-radius: 10px 10px 0 0; } .step:last-child { border-radius: 0 0 10px 10px; }
+.step.caught { border-left-color: var(--amber); }
+.step .sid { font-family: "Martian"; font-weight: 600; font-size: 14px; color: var(--muted); padding-top: 2px; }
+.step.caught .sid { color: var(--amber); }
+.step .stage { display: block; font-size: 13px; color: var(--faint); }
+.step .does { font-size: 16px; }
+.step .note { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
+.status { font-size: 14px; }
+.status .when { font-family: "Martian"; font-size: 12px; color: var(--hot); }
+.status.missed { color: var(--muted); }
+.status.missed strong { color: #c4cbe0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { font: 400 13px "Bricolage"; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; cursor: pointer; text-align: left; }
+.chip:hover { border-color: var(--amber); }
+@media (max-width: 820px) { .step { grid-template-columns: 56px 1fr; } .status { grid-column: 2; } }
+
+/* ---------------------------------------------------------------- incident tree */
+.incident { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+@media (max-width: 1050px) { .incident { grid-template-columns: 1fr; } }
+.tree { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 8px 16px 16px; max-height: 760px; overflow: auto; }
+.incmeta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+.incmeta b { color: var(--text); font-weight: 600; }
+.node { position: relative; padding: 5px 0 5px 0; }
+.node .row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.node .img { font-weight: 600; }
+.node .host { font-family: "Martian"; font-size: 11px; color: var(--night); background: var(--muted); border-radius: 4px; padding: 0 6px; }
+.node .ts { font-family: "Martian"; font-size: 11px; color: var(--faint); }
+.node .cmd { font-family: "Martian"; font-size: 12px; color: var(--muted); white-space: pre-wrap; word-break: break-all; margin: 2px 0 0; max-height: 3.2em; overflow: hidden; }
+.node.open .cmd { max-height: none; }
+.node .cmd.click { cursor: pointer; }
+.kids { margin-left: 13px; padding-left: 16px; border-left: 1px solid var(--line); }
+.badge { font: 600 12px "Bricolage"; border: 0; border-radius: 5px; padding: 1px 8px; cursor: pointer; color: var(--night); }
+.lvl-critical { background: var(--hot); box-shadow: 0 0 10px rgba(244,166,42,.6); }
+.lvl-high { background: var(--amber); }
+.lvl-medium { background: #e58a6a; }
+.lvl-low, .lvl-informational { background: #a99bd6; }
+.unlinked { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.unlinked h3 { font-size: 15px; margin: 0 0 4px; }
+.unlinked p { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+
+.drawer { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.drawer h3 { font-size: 20px; line-height: 1.2; margin: 6px 0 8px; }
+.drawer .meta { font-family: "Martian"; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.drawer p { font-size: 15px; margin: 0 0 12px; }
+.drawer table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.drawer th { text-align: left; color: var(--faint); font-weight: 400; padding: 6px 8px 6px 0; vertical-align: top; width: 34%; }
+.drawer td { font-family: "Martian"; padding: 6px 0; word-break: break-all; white-space: pre-wrap; border-top: 1px solid var(--line); }
+.drawer th { border-top: 1px solid var(--line); }
+.drawer .empty { color: var(--muted); font-size: 15px; }
+.techs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.tech { font-size: 12px; border: 1px solid var(--magenta); color: #f2c3dc; border-radius: 5px; padding: 2px 7px; }
+.btn { font: 600 14px "Bricolage"; color: var(--night); background: var(--amber); border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+
+/* ---------------------------------------------------------------- ATT&CK grid */
+.matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tactic h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; color: var(--muted); text-transform: none; }
+.tcell { display: block; width: 100%; text-align: left; font: 400 13px/1.3 "Bricolage"; color: var(--text); background: linear-gradient(135deg, rgba(226,85,58,.28), rgba(85,32,122,.35)); border: 1px solid rgba(244,166,42,.35); border-radius: 7px; padding: 7px 8px; margin-bottom: 6px; cursor: pointer; }
+.tcell:hover { border-color: var(--amber); }
+.tcell .tid { display: block; font-family: "Martian"; font-size: 11px; color: var(--amber); }
+
+/* ---------------------------------------------------------------- rules */
+.rulebar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+.rulebar input { font: 400 15px "Bricolage"; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; width: min(380px, 100%); }
+.rulebar label { color: var(--muted); font-size: 14px; }
+.rules { display: grid; gap: 8px; }
+details.rule { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+details.rule[open] { border-color: var(--amber); }
+details.rule summary { list-style: none; cursor: pointer; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline; }
+details.rule summary::-webkit-details-marker { display: none; }
+.rule .rt { font-weight: 600; }
+.rule .rs { font-size: 13px; color: var(--muted); grid-column: 1; }
+.rule .rc { font-family: "Martian"; font-size: 12px; color: var(--muted); grid-row: 1 / span 2; grid-column: 2; text-align: right; }
+.rule .body { padding: 0 16px 16px; }
+.rule .body p { margin: 0 0 10px; max-width: 80ch; }
+.rule pre { background: var(--night); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.55; overflow: auto; color: #d9dfeb; max-height: 420px; }
+.rule .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.rule .cols > div { min-width: 0; }
+.rule pre.sql { white-space: pre-wrap; word-break: break-word; }
+@media (max-width: 900px) { .rule .cols { grid-template-columns: 1fr; } }
+.rule h4 { font-size: 13px; color: var(--muted); font-weight: 600; margin: 8px 0 6px; }
+
+footer { padding: 70px 0 60px; color: var(--muted); font-size: 15px; }
+footer p { max-width: 80ch; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="mark" href="#top"><i aria-hidden="true"></i>afterglow</a>
+    <nav class="top" aria-label="Sections">
+      <a href="#steps">The attack</a><a href="#incident">The incident</a><a href="#coverage">ATT&amp;CK coverage</a><a href="#rules">The rules</a>
+      <a href="https://github.com/Michaelhoang8/afterglow">Source on GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero" id="top">
+    <h1>What an intrusion leaves behind</h1>
+    <p class="lede">A security team only sees an attack through the logs it leaves. These are the real Windows logs from a recorded two-day intrusion modelled on APT29, a state-backed hacking group, run through detection rules I wrote to catch it.</p>
+    <p class="facts" id="facts"></p>
+
+    <div class="thermal" aria-label="Activity on each computer over time, with detections marked">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <p class="daysummary" id="daysummary"></p>
+      <div class="strip" id="strip"><canvas id="heat" role="img" aria-label="Thermal timeline"></canvas><div class="tip" id="tip"></div></div>
+      <div class="legend">
+        <span>Log volume<span class="ramp" aria-hidden="true"></span>more events</span>
+        <span><span class="ember-key" aria-hidden="true"></span>a detection: hover for what fired, click to open it</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="steps">
+    <h2>The attack, step by step</h2>
+    <p class="sub" id="stepsub"></p>
+    <ol class="steps" id="steplist"></ol>
+  </section>
+
+  <section id="incident">
+    <h2>What the analyst sees</h2>
+    <p class="sub">Hundreds of alerts become one incident. Repeats are grouped, and every finding is pinned to the process that caused it and traced back up its family tree, across computers. Click a finding to see the evidence.</p>
+    <div class="incident">
+      <div class="tree" id="tree"></div>
+      <aside class="drawer" id="drawer" aria-live="polite"><p class="empty">Choose a finding in the tree, on the timeline, or in the steps above.</p></aside>
+    </div>
+  </section>
+
+  <section id="coverage">
+    <h2>ATT&amp;CK coverage</h2>
+    <p class="sub" id="covsub"></p>
+    <div class="matrix" id="matrix"></div>
+  </section>
+
+  <section id="rules">
+    <h2>The rules</h2>
+    <p class="sub">Each rule is a standard Sigma rule, the shared format most security tools read. It is compiled to SQL and run against all 783,367 events, and tested against a real event it must catch and near-misses it must ignore.</p>
+    <div class="rulebar">
+      <input id="rulefilter" type="search" placeholder="Filter by name, technique or step" aria-label="Filter rules">
+      <label for="levelfilter">Level</label>
+      <select id="levelfilter" class="chip"><option value="">All</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select>
+    </div>
+    <div class="rules" id="rulelist"></div>
+  </section>
+
+  <footer>
+    <p>Data: the APT29 day 1 and day 2 host logs from the Open Threat Research Forge (OTRF) Security-Datasets project, recorded while MITRE's ATT&amp;CK Evaluations APT29 emulation plan ran against a small Windows domain. The people and passwords in it belong to that lab; passwords typed during the attack are masked on this page. Technique names are from MITRE ATT&amp;CK.</p>
+  </footer>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+// the right-to-left override hides a file's real extension; show it as a visible marker
+const esc = (s) => String(s ?? "").replace(/\u202e|â€®/g, "\u27e8RLO\u27e9").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = (n) => n.toLocaleString("en-CA");
+const hhmmss = (ts) => (ts || "").slice(11, 19);
+const base = (p) => (p || "").split("\\").pop();
+const HOSTS = ["SCRANTON", "NASHUA", "UTICA", "NEWYORK"];
+const ROLES = { SCRANTON: "workstation", NASHUA: "workstation", UTICA: "workstation", NEWYORK: "domain controller" };
+const LEVEL_R = { critical: 7, high: 6, medium: 5, low: 4, informational: 4 };
+let D, day = "day1", findings = {}, rulesById = {}, selected = null;
+
+/* ------------------------------------------------------------------ facts */
+function facts() {
+  const s = D.stats;
+  $("#facts").innerHTML = `<b>${num(s.events)}</b> events from four computers. <b>${s.rules}</b> rules raised <b>${num(s.alerts)}</b> alerts, grouped into <b>${s.findings}</b> findings and <b>${s.incidents}</b> incidents. <b>${s.steps_detected} of ${s.steps}</b> attack steps caught, the first within seconds of each day's first malicious program.`;
+}
+
+/* ------------------------------------------------------------------ thermal strip */
+const RAMP = [[0, [34, 38, 77]], [0.35, [85, 32, 122]], [0.6, [163, 40, 110]], [0.82, [226, 85, 58]], [1, [244, 166, 42]]];
+function rampColor(t) {
+  for (let i = 1; i < RAMP.length; i++) {
+    if (t <= RAMP[i][0]) {
+      const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], k = (t - a) / (b - a);
+      return `rgb(${ca.map((v, j) => Math.round(v + (cb[j] - v) * k)).join(",")})`;
+    }
+  }
+  return "rgb(244,166,42)";
+}
+let embers = [], sweep = 1, geometry;
+function drawHeat() {
+  const h = D.heat[day], cv = $("#heat"), dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth, labelW = W < 600 ? 92 : 150, rowH = W < 600 ? 34 : 44, top = 4, axisH = 26;
+  const H = top + rowH * HOSTS.length + axisH;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const n = h.hosts.SCRANTON.length, plotW = W - labelW - 8, cell = plotW / n;
+  const t0 = Date.parse(h.start.replace(" ", "T") + "Z"), span = n * h.bucket * 1000;
+  const maxLog = Math.log1p(Math.max(...HOSTS.flatMap((x) => h.hosts[x] || [0])));
+  geometry = { labelW, rowH, top, plotW, t0, span };
+  HOSTS.forEach((host, r) => {
+    const y = top + r * rowH;
+    g.fillStyle = "#e9edf5"; g.font = `600 ${W < 600 ? 12 : 14}px Bricolage`; g.fillText(host, 0, y + rowH / 2 - 2);
+    g.fillStyle = "#6f7b92"; g.font = `400 ${W < 600 ? 10 : 12}px Bricolage`; g.fillText(ROLES[host], 0, y + rowH / 2 + 13);
+    (h.hosts[host] || []).forEach((v, i) => {
+      if ((i + 0.5) / n > sweep) return;
+      g.fillStyle = v ? rampColor(Math.log1p(v) / maxLog) : "#191f2e";
+      g.fillRect(labelW + i * cell, y + 3, Math.ceil(cell) + 0.5, rowH - 6);
+    });
+  });
+  // time axis
+  g.fillStyle = "#a3aec2"; g.font = "400 11px Martian";
+  const first = new Date(t0), step = 5 * 60000;
+  for (let t = Math.ceil(t0 / step) * step; t < t0 + span; t += step) {
+    const x = labelW + ((t - t0) / span) * plotW;
+    g.fillRect(x, top + rowH * HOSTS.length, 1, 5);
+    g.fillText(new Date(t).toISOString().slice(11, 16) + (t - t0 < step ? " UTC" : ""), x - 16, top + rowH * HOSTS.length + 19);
+  }
+  // embers
+  embers = D.findings.filter((f) => f.day === day).map((f) => {
+    const x = labelW + ((Date.parse(f.first.replace(" ", "T") + "Z") - t0) / span) * plotW;
+    const r = HOSTS.indexOf(f.host);
+    return { f, x, y: top + r * rowH + rowH / 2, rad: LEVEL_R[f.level] };
+  });
+  // nudge embers that land on the same spot so each stays clickable
+  embers.sort((a, b) => a.y - b.y || a.x - b.x);
+  for (let i = 1; i < embers.length; i++) {
+    const p = embers[i - 1], e = embers[i];
+    if (e.y === p.y && e.x - p.x < 7) e.x = p.x + 7;
+  }
+  embers.forEach((e) => {
+    if ((e.x - labelW) / plotW > sweep) return;
+    const glow = g.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.rad * 3.2);
+    glow.addColorStop(0, "rgba(255,242,191,.95)"); glow.addColorStop(0.35, "rgba(244,166,42,.55)"); glow.addColorStop(1, "rgba(226,85,58,0)");
+    g.fillStyle = glow; g.beginPath(); g.arc(e.x, e.y, e.rad * 3.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = selected === e.f.id ? "#ffffff" : "#fff2bf"; g.beginPath(); g.arc(e.x, e.y, selected === e.f.id ? e.rad + 2 : e.rad * 0.62, 0, Math.PI * 2); g.fill();
+    if (selected === e.f.id) { g.strokeStyle = "#10141f"; g.lineWidth = 2; g.stroke(); }
+  });
+}
+function sweepIn() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { sweep = 1; drawHeat(); return; }
+  const startT = performance.now(), dur = 1900;
+  const tick = (now) => { sweep = Math.min(1, (now - startT) / dur); drawHeat(); if (sweep < 1) requestAnimationFrame(tick); };
+  sweep = 0; requestAnimationFrame(tick);
+}
+function emberAt(ev) {
+  const r = $("#heat").getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let best = null, bd = 12;
+  embers.forEach((e) => { const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } });
+  return best;
+}
+
+/* ------------------------------------------------------------------ steps */
+function steps() {
+  const list = D.coverage.filter((s) => s.day === day);
+  const caught = list.filter((s) => s.detected).length;
+  $("#stepsub").textContent = `${D.plan[day].title}. ${caught} of ${list.length} steps caught. A step counts only when a rule written for it fires on the right computer, at the right time.`;
+  $("#steplist").innerHTML = list.map((s) => {
+    const fs = s.findings.map((id) => findings[id]);
+    const rules = [...new Map(fs.map((f) => [f.rule_id, f])).values()];
+    const status = s.detected
+      ? `<div class="status"><span class="when">caught ${hhmmss(s.first)}</span> by ${rules.length === 1 ? "one rule" : rules.length + " rules"}<div class="chips">${rules.map((f) => `<button class="chip" data-finding="${f.id}">${esc(f.rule)}</button>`).join("")}</div></div>`
+      : `<div class="status missed"><strong>Missed.</strong> ${esc(s.why_missed || "")}</div>`;
+    return `<li class="step ${s.detected ? "caught" : "missed"}"><span class="sid">${s.id}</span>
+      <div><span class="stage">${esc(s.stage)} on ${s.hosts.join(" and ")}</span><span class="does">${esc(s.does)}</span>${s.note ? `<span class="note">${esc(s.note)}</span>` : ""}</div>${status}</li>`;
+  }).join("");
+}
+
+/* ------------------------------------------------------------------ incident tree */
+function tree() {
+  const inc = D.incidents.find((i) => i.day === day);
+  const nodes = {}, kids = {};
+  inc.tree.forEach((n) => { nodes[n.guid] = n; (kids[n.parent || "root"] ||= []).push(n); });
+  const render = (n, prevHost) => {
+    const fs = n.findings.map((id) => findings[id]);
+    const showHost = n.host !== prevHost;
+    return `<div class="node"><div class="row"><span class="img">${esc(base(n.image) || "(unknown process)")}</span>
+      ${showHost ? `<span class="host">${n.host}</span>` : ""}<span class="ts">${n.ts ? hhmmss(n.ts) : "started before the recording"}</span>
+      ${fs.map((f) => `<button class="badge lvl-${f.level}" data-finding="${f.id}" title="${esc(f.rule)}">${esc(shortRule(f.rule))}${f.count > 1 ? " ×" + f.count : ""}</button>`).join("")}</div>
+      ${n.cmd ? `<div class="cmd click" title="Click to show all">${esc(n.cmd)}</div>` : ""}
+      ${(kids[n.guid] || []).length ? `<div class="kids">${kids[n.guid].map((k) => render(k, n.host)).join("")}</div>` : ""}</div>`;
+  };
+  const inTree = new Set(inc.tree.flatMap((n) => n.findings));
+  const loose = inc.findings.filter((id) => !inTree.has(id)).map((id) => findings[id]);
+  $("#tree").innerHTML = `<div class="incmeta"><span><b>${inc.id}</b></span><span>${hhmmss(inc.first)} to ${hhmmss(inc.last)} UTC</span>
+    <span>${inc.hosts.join(", ")}</span><span><b>${inc.findings.length}</b> findings</span><span><b>${inc.techniques.length}</b> ATT&amp;CK techniques</span></div>
+    ${(kids.root || []).map((n) => render(n, null)).join("")}
+    ${loose.length ? `<div class="unlinked"><h3>Findings with no process attached</h3><p>Security-log and WMI events record what happened but not which process did it.</p>
+      <div class="chips">${loose.map((f) => `<button class="badge lvl-${f.level}" data-finding="${f.id}">${esc(f.rule)} (${f.host})</button>`).join("")}</div></div>` : ""}`;
+}
+const shortRule = (t) => t.length > 42 ? t.slice(0, 40) + "…" : t;
+
+/* ------------------------------------------------------------------ finding drawer */
+const FIELD_ORDER = ["ts", "Hostname", "Image", "CommandLine", "ParentImage", "User", "SourceImage", "TargetImage", "GrantedAccess", "TargetObject", "Details", "TargetFilename", "DestinationIp", "DestinationPort", "ServiceName", "ServiceFileName", "Destination", "TargetUserName", "SubjectUserName", "ScriptBlockText", "Channel", "EventID"];
+function openFinding(id, scroll) {
+  const f = findings[id]; if (!f) return;
+  if (f.day !== day) { setDay(f.day, false); }
+  selected = id; drawHeat();
+  const r = rulesById[f.rule_id], e = f.event;
+  const rows = FIELD_ORDER.filter((k) => e[k] !== undefined && e[k] !== null && e[k] !== "").map((k) => `<tr><th>${k}</th><td>${esc(e[k])}</td></tr>`).join("");
+  $("#drawer").innerHTML = `<span class="badge lvl-${f.level}" style="cursor:default">${f.level}</span>
+    <h3>${esc(f.rule)}</h3><div class="meta">${f.id} on ${f.host}, ${hhmmss(f.first)}${f.count > 1 ? ` to ${hhmmss(f.last)}, ${f.count} times` : ""}</div>
+    <p>${esc(r.description)}</p>
+    <div class="techs">${r.techniques.map((t) => `<span class="tech">${t} ${esc(techName(t))}</span>`).join("")}</div>
+    <table>${rows}</table>
+    <p style="margin-top:14px"><button class="btn" data-rule="${r.id}">See the rule</button></p>`;
+  if (scroll) $("#incident").scrollIntoView({ behavior: "smooth" });
+}
+const techName = (t) => (D.matrix.flatMap((c) => c.techniques).find((x) => x.id === t) || {}).name || "";
+
+/* ------------------------------------------------------------------ matrix */
+function matrix() {
+  const fired = D.matrix.flatMap((c) => c.techniques).length;
+  $("#covsub").textContent = `The rules cover ${D.stats.techniques_in_rules} ATT&CK techniques across ${D.matrix.filter((c) => c.techniques.length).length} tactics, and every one of them fired on this recording. The grid follows ATT&CK's current layout, where the old Defense Evasion tactic is split into Stealth and Defense Impairment. Click a technique to see its rules.`;
+  $("#matrix").innerHTML = D.matrix.filter((c) => c.techniques.length).map((c) => `<div class="tactic"><h3>${esc(c.tactic.replace(/-/g, " ").replace(/^./, (x) => x.toUpperCase()))}</h3>
+    ${c.techniques.map((t) => `<button class="tcell" data-tech="${t.id}"><span class="tid">${t.id}</span>${esc(t.name)}</button>`).join("")}</div>`).join("");
+}
+
+/* ------------------------------------------------------------------ rules */
+function rules() {
+  const q = $("#rulefilter").value.trim().toLowerCase(), lvl = $("#levelfilter").value;
+  const list = D.rules.filter((r) => (!lvl || r.level === lvl) && (!q || [r.title, r.description, r.techniques.join(" "), r.steps.join(" "), r.tactics.join(" ")].join(" ").toLowerCase().includes(q)));
+  $("#rulelist").innerHTML = list.map((r) => `<details class="rule" id="rule-${r.id}"><summary>
+      <span class="rt">${esc(r.title)}</span><span class="rs">${esc(r.tactics.join(", ").replace(/-/g, " "))}. ATT&amp;CK ${r.techniques.join(", ")}. Steps ${r.steps.join(", ")}</span>
+      <span class="rc"><span class="badge lvl-${r.level}" style="cursor:inherit">${r.level}</span><br>${num(r.hits)} hits, ${r.findings} findings</span></summary>
+      <div class="body"><p>${esc(r.description)}</p><p><strong>Could also be:</strong> ${esc(r.falsepositives.join("; "))}</p>
+      <div class="cols"><div><h4>${esc(r.file)}</h4><pre>${esc(r.yaml)}</pre></div><div><h4>Compiled to SQL by pySigma</h4><pre class="sql">${esc(r.sql)}</pre></div></div></div></details>`).join("")
+    || `<p class="sub">No rule matches that filter. Clear it to see all ${D.rules.length}.</p>`;
+}
+function openRule(id) {
+  $("#rulefilter").value = ""; $("#levelfilter").value = ""; rules();
+  const el = document.getElementById("rule-" + id); el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ------------------------------------------------------------------ wiring */
+function setDay(d, animate = true) {
+  day = d;
+  document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.day === d));
+  $("#daysummary").textContent = D.plan[d].summary;
+  animate ? sweepIn() : drawHeat();
+  steps(); tree();
+}
+async function main() {
+  D = await fetch("data/afterglow.json").then((r) => r.json());
+  D.findings.forEach((f) => (findings[f.id] = f));
+  D.rules.forEach((r) => (rulesById[r.id] = r));
+  facts(); matrix(); rules();
+  $("#tabs").innerHTML = Object.entries(D.plan).map(([d, p]) => `<button role="tab" data-day="${d}">${esc(p.title)}</button>`).join("");
+  await document.fonts.ready;
+  setDay("day1");
+  addEventListener("resize", drawHeat);
+  const tip = $("#tip");
+  $("#heat").addEventListener("mousemove", (ev) => {
+    const e = emberAt(ev);
+    $("#heat").style.cursor = e ? "pointer" : "default";
+    if (!e) { tip.style.display = "none"; return; }
+    tip.innerHTML = `<div class="t">${e.f.host}, ${hhmmss(e.f.first)}${e.f.count > 1 ? `, ×${e.f.count}` : ""}</div>${esc(e.f.rule)}`;
+    tip.style.display = "block";
+    const W = $("#strip").clientWidth, left = Math.min(e.x + 14, W - 330);
+    tip.style.left = Math.max(0, left) + "px"; tip.style.top = e.y + 14 + "px";
+  });
+  $("#heat").addEventListener("mouseleave", () => (tip.style.display = "none"));
+  $("#heat").addEventListener("click", (ev) => { const e = emberAt(ev); if (e) openFinding(e.f.id, true); });
+  document.body.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-day],[data-finding],[data-rule],[data-tech],.cmd.click");
+    if (!t) return;
+    if (t.dataset.day) setDay(t.dataset.day);
+    else if (t.dataset.finding) openFinding(t.dataset.finding, !t.closest("#tree"));
+    else if (t.dataset.rule) openRule(t.dataset.rule);
+    else if (t.dataset.tech) { $("#rulefilter").value = t.dataset.tech; $("#levelfilter").value = ""; rules(); $("#rules").scrollIntoView({ behavior: "smooth" }); }
+    else t.closest(".node").classList.toggle("open");
+  });
+  $("#rulefilter").addEventListener("input", rules);
+  $("#levelfilter").addEventListener("change", rules);
+}
+main();
+</script>
+</body>
+</html>

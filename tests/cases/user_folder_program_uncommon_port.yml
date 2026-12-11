@@ -1,0 +1,31 @@
+rule: user_folder_program_uncommon_port
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 02:55:59.631
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    DestinationPort: 1234
+    EventID: 3
+    Image: C:\ProgramData\victim\â€®cod.3aka3.scr
+    Initiated: 'true'
+no_match:
+- why: browser in user profile on 443
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 3
+    Initiated: 'true'
+    Image: C:\Users\a\AppData\Local\Google\Chrome\Application\chrome.exe
+    DestinationPort: 443
+- why: Teams on an odd port
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 3
+    Initiated: 'true'
+    Image: C:\Users\a\AppData\Local\Microsoft\Teams\current\Teams.exe
+    DestinationPort: 3478
+- why: inbound connection
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 3
+    Initiated: 'false'
+    Image: C:\ProgramData\app\svc.exe
+    DestinationPort: 1234

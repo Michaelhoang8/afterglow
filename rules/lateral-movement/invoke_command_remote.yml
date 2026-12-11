@@ -1,0 +1,28 @@
+title: Script runs commands on another computer
+id: 6d7d3dd9-8059-5c4a-b84b-a5e11206c078
+status: experimental
+description: |
+  A script used Invoke-Command or New-PSSession to run code on another computer.
+references:
+- https://attack.mitre.org/techniques/T1021/006/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.lateral-movement
+- attack.t1021.006
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains:
+    - Invoke-Command -ComputerName
+    - Invoke-Command -Session
+    - New-PSSession -ComputerName
+  condition: selection
+falsepositives:
+- Routine remote administration
+level: low
+related_steps:
+- 8.A
+- 16.C

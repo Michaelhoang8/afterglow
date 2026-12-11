@@ -1,0 +1,15 @@
+rule: invoke_command_remote
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:09:23.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Invoke-Command -ComputerName NASHUA -ScriptBlock { Get-Process -IncludeUserName | Select-Object
+      UserName,SessionId | Where-Object { $_.UserName -like "*\$env:USERNAME" } | Sort-Object SessionId -Unique
+      } | Select-Object UserName,SessionId
+no_match:
+- why: runs a script block locally
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Invoke-Command -ScriptBlock { Get-Date }

@@ -1,0 +1,28 @@
+title: Script reads mail through Outlook's programming interface
+id: 2bbeee1b-7d59-5465-93b4-3ea6ff830ab5
+status: experimental
+description: |
+  A script loaded the Outlook interop assembly and walked the inbox: harvesting email.
+references:
+- https://attack.mitre.org/techniques/T1114/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.collection
+- attack.t1114.001
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains: Microsoft.Office.Interop.Outlook
+  folder:
+    ScriptBlockText|contains:
+    - GetDefaultFolder
+    - olDefaultFolders
+  condition: selection and folder
+falsepositives:
+- Mail-processing automation
+level: high
+related_steps:
+- 17.A

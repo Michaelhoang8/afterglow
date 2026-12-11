@@ -1,0 +1,26 @@
+title: Script polls the keyboard (keylogger)
+id: e01c1b2e-f4c6-5937-8c2d-65f592faf695
+status: experimental
+description: |
+  A script called GetAsyncKeyState, which reports whether each key is pressed, in a loop: a
+   keylogger.
+references:
+- https://attack.mitre.org/techniques/T1056/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.collection
+- attack.credential-access
+- attack.t1056.001
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains: GetAsyncKeyState
+  condition: selection
+falsepositives:
+- Accessibility tools written in PowerShell (rare)
+level: high
+related_steps:
+- 7.A

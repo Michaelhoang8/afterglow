@@ -1,0 +1,26 @@
+rule: powershell_encoded_command_from_wmi
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:59:09.928
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    CommandLine: powershell.exe -enc JAB3AGMAIAA9ACAATgBlAHcALQBPAGIAagBlAGMAdAAgAFMAeQBzAHQAZQBtAC4ATgBlAHQALgBXAGUAYgBDAGwAaQBlAG4AdAA7ACAAJAB3AGMALgBEAG8
+    EventID: 1
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    ParentImage: C:\Windows\System32\wbem\WmiPrvSE.exe
+no_match:
+- why: plain PowerShell from WMI
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    CommandLine: powershell.exe -File C:\scripts\inventory.ps1
+    ParentImage: C:\Windows\System32\wbem\WmiPrvSE.exe
+    ParentCommandLine: ''
+- why: encoded command typed by a user
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    CommandLine: powershell.exe -enc ZQBjAGgAbwA=
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''

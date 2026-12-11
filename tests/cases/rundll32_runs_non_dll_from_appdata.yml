@@ -1,0 +1,25 @@
+rule: rundll32_runs_non_dll_from_appdata
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 08:14:07.617
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    CommandLine: '"C:\Windows\System32\rundll32.exe" C:\Users\dschrute\AppData\Roaming\Microsoft\kxwn.lock,VoidFunc'
+    EventID: 1
+    Image: C:\Windows\System32\rundll32.exe
+no_match:
+- why: a normal per-user DLL
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\rundll32.exe
+    CommandLine: rundll32.exe C:\Users\a\AppData\Local\Vendor\helper.dll,Start
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''
+- why: a system DLL
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\rundll32.exe
+    CommandLine: rundll32.exe C:\Windows\System32\shell32.dll,Control_RunDLL
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''

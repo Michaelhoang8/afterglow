@@ -1,0 +1,19 @@
+rule: powershell_runs_alternate_data_stream
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:55:10.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-Content '.\2016_United_States_presidential_election_-_Wikipedia.html' -Stream schemas |
+      IEX
+no_match:
+- why: reads a stream without running it
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-Content .\report.docx -Stream Zone.Identifier
+- why: IEX of a normal file
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-Content .\profile.ps1 | IEX

@@ -1,0 +1,31 @@
+title: Run key launches a DLL from the user's profile with rundll32
+id: b92c36fd-fd15-5c18-8482-59ec95e9ddd9
+status: experimental
+description: |
+  A Run key was set to start rundll32.exe with a file in the user's AppData. The file's name does not
+   even end in .dll: it is a payload made to look like a lock file.
+references:
+- https://attack.mitre.org/techniques/T1547/001/
+- https://attack.mitre.org/techniques/T1218/011/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.persistence
+- attack.t1547.001
+- attack.defense-evasion
+- attack.t1218.011
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|contains: \CurrentVersion\Run\
+    Details|contains|all:
+    - rundll32
+    - \AppData\
+  condition: selection
+falsepositives:
+- Per-user software that registers DLL entry points (rare)
+level: high
+related_steps:
+- 11.A

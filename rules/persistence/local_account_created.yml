@@ -1,0 +1,25 @@
+title: A user account was created
+id: f87fb0a3-5879-56b5-82e0-4e8754e7bef1
+status: experimental
+description: |
+  A new account was created. Worth a look whenever it happens outside normal provisioning: attackers
+   add accounts to keep a way back in.
+references:
+- https://attack.mitre.org/techniques/T1136/002/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.persistence
+- attack.t1136.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+  condition: selection
+falsepositives:
+- Help-desk account provisioning
+level: medium
+related_steps:
+- 20.B

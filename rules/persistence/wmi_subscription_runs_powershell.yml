@@ -1,0 +1,26 @@
+title: WMI event subscription runs PowerShell
+id: 9404a14f-66ed-5964-b2e3-64476a2ee94f
+status: experimental
+description: |
+  A permanent WMI event subscription was created whose consumer starts PowerShell. Windows will
+   run it again whenever the trigger fires, with no file or Run key to find.
+references:
+- https://attack.mitre.org/techniques/T1546/003/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.persistence
+- attack.t1546.003
+logsource:
+  category: wmi_event
+  product: windows
+detection:
+  selection:
+    EventID: 20
+    Destination|contains: powershell
+  condition: selection
+falsepositives:
+- Management software using WMI consumers (they rarely start PowerShell)
+level: critical
+related_steps:
+- 15.A

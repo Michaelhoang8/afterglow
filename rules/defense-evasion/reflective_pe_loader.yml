@@ -1,0 +1,31 @@
+title: Reflective PE loader runs in PowerShell
+id: 318145f7-9116-5578-88b3-074d63a16814
+status: experimental
+description: |
+  The script contains the building blocks of Invoke-ReflectivePEInjection (Get-MemoryProcAddress,
+   Get-Win32Functions), which loads a whole executable into memory and runs it without it touching disk.
+references:
+- https://attack.mitre.org/techniques/T1620/
+- https://attack.mitre.org/techniques/T1055/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.defense-evasion
+- attack.t1620
+- attack.t1055
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains:
+    - Get-MemoryProcAddress
+    - Invoke-ReflectivePEInjection
+  condition: selection
+falsepositives:
+- Red-team exercises
+level: critical
+related_steps:
+- 19.A
+- 19.B
+- 19.C

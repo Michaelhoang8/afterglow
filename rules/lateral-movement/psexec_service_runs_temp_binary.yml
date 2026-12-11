@@ -1,0 +1,29 @@
+title: PsExec service runs a program from Windows\Temp
+id: a2127af5-349a-57b4-a514-c6741b45a3eb
+status: experimental
+description: |
+  On the receiving computer, the PSEXESVC service started a program out of C:\Windows\Temp. Copied
+   in moments before, it is the attacker's payload.
+references:
+- https://attack.mitre.org/techniques/T1569/002/
+- https://attack.mitre.org/techniques/T1570/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.lateral-movement
+- attack.t1569.002
+- attack.t1570
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: \PSEXESVC.exe
+    Image|contains: \Windows\Temp\
+  condition: selection
+falsepositives:
+- Software deployment through PsExec
+level: high
+related_steps:
+- 8.B
+- 8.C

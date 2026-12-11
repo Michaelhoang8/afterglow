@@ -1,0 +1,33 @@
+title: WMI starts PowerShell with an encoded command
+id: a5cc49ef-4eb4-55c0-8de0-0a36325b05fe
+status: experimental
+description: |
+  The WMI service host (WmiPrvSE.exe) started PowerShell with a base64-encoded command. Code
+   stored inside WMI, rather than on disk, is being run.
+references:
+- https://attack.mitre.org/techniques/T1047/
+- https://attack.mitre.org/techniques/T1059/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.execution
+- attack.t1047
+- attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: \WmiPrvSE.exe
+    Image|endswith: \powershell.exe
+    CommandLine|contains:
+    - ' -enc'
+    - ' -e '
+    - ' -EncodedCommand'
+  condition: selection
+falsepositives:
+- Management agents that run encoded scripts through WMI
+level: high
+related_steps:
+- 14.B
+- 20.A

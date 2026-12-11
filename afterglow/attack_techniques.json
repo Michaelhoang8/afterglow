@@ -1,0 +1,330 @@
+{
+ "T1003.001": {
+  "name": "OS Credential Dumping: LSASS Memory",
+  "tactics": [
+   "credential-access"
+  ]
+ },
+ "T1005": {
+  "name": "Data from Local System",
+  "tactics": [
+   "collection"
+  ]
+ },
+ "T1012": {
+  "name": "Query Registry",
+  "tactics": [
+   "discovery"
+  ]
+ },
+ "T1018": {
+  "name": "Remote System Discovery",
+  "tactics": [
+   "discovery"
+  ]
+ },
+ "T1021.002": {
+  "name": "Remote Services: SMB/Windows Admin Shares",
+  "tactics": [
+   "lateral-movement"
+  ]
+ },
+ "T1021.006": {
+  "name": "Remote Services: Windows Remote Management",
+  "tactics": [
+   "lateral-movement"
+  ]
+ },
+ "T1027": {
+  "name": "Obfuscated Files or Information",
+  "tactics": [
+   "stealth"
+  ]
+ },
+ "T1027.003": {
+  "name": "Obfuscated Files or Information: Steganography",
+  "tactics": [
+   "stealth"
+  ]
+ },
+ "T1033": {
+  "name": "System Owner/User Discovery",
+  "tactics": [
+   "discovery"
+  ]
+ },
+ "T1036.002": {
+  "name": "Masquerading: Right-to-Left Override",
+  "tactics": [
+   "stealth"
+  ]
+ },
+ "T1047": {
+  "name": "Windows Management Instrumentation",
+  "tactics": [
+   "execution"
+  ]
+ },
+ "T1048.003": {
+  "name": "Exfiltration Over Alternative Protocol: Exfiltration Over Unencrypted Non-C2 Protocol",
+  "tactics": [
+   "exfiltration"
+  ]
+ },
+ "T1055": {
+  "name": "Process Injection",
+  "tactics": [
+   "stealth",
+   "privilege-escalation"
+  ]
+ },
+ "T1056.001": {
+  "name": "Input Capture: Keylogging",
+  "tactics": [
+   "collection",
+   "credential-access"
+  ]
+ },
+ "T1057": {
+  "name": "Process Discovery",
+  "tactics": [
+   "discovery"
+  ]
+ },
+ "T1059.001": {
+  "name": "Command and Scripting Interpreter: PowerShell",
+  "tactics": [
+   "execution"
+  ]
+ },
+ "T1059.003": {
+  "name": "Command and Scripting Interpreter: Windows Command Shell",
+  "tactics": [
+   "execution"
+  ]
+ },
+ "T1069": {
+  "name": "Permission Groups Discovery",
+  "tactics": [
+   "discovery"
+  ]
+ },
+ "T1070.004": {
+  "name": "Indicator Removal: File Deletion",
+  "tactics": [
+   "stealth"
+  ]
+ },
+ "T1070.006": {
+  "name": "Indicator Removal: Timestomp",
+  "tactics": [
+   "stealth"
+  ]
+ },
+ "T1074.001": {
+  "name": "Data Staged: Local Data Staging",
+  "tactics": [
+   "collection"
+  ]
+ },
+ "T1078.002": {
+  "name": "Valid Accounts: Domain Accounts",
+  "tactics": [
+   "stealth",
+   "persistence",
+   "privilege-escalation",
+   "initial-access"
+  ]
+ },
+ "T1082": {
+  "name": "System Information Discovery",
+  "tactics": [
+   "discovery"
+  ]
+ },
+ "T1083": {
+  "name": "File and Directory Discovery",
+  "tactics": [
+   "discovery"
+  ]
+ },
+ "T1102": {
+  "name": "Web Service",
+  "tactics": [
+   "command-and-control"
+  ]
+ },
+ "T1106": {
+  "name": "Native API",
+  "tactics": [
+   "execution"
+  ]
+ },
+ "T1112": {
+  "name": "Modify Registry",
+  "tactics": [
+   "defense-impairment",
+   "persistence"
+  ]
+ },
+ "T1113": {
+  "name": "Screen Capture",
+  "tactics": [
+   "collection"
+  ]
+ },
+ "T1114.001": {
+  "name": "Email Collection: Local Email Collection",
+  "tactics": [
+   "collection"
+  ]
+ },
+ "T1115": {
+  "name": "Clipboard Data",
+  "tactics": [
+   "collection"
+  ]
+ },
+ "T1119": {
+  "name": "Automated Collection",
+  "tactics": [
+   "collection"
+  ]
+ },
+ "T1136.002": {
+  "name": "Create Account: Domain Account",
+  "tactics": [
+   "persistence"
+  ]
+ },
+ "T1140": {
+  "name": "Deobfuscate/Decode Files or Information",
+  "tactics": [
+   "stealth"
+  ]
+ },
+ "T1204.002": {
+  "name": "User Execution: Malicious File",
+  "tactics": [
+   "execution"
+  ]
+ },
+ "T1218.011": {
+  "name": "System Binary Proxy Execution: Rundll32",
+  "tactics": [
+   "stealth"
+  ]
+ },
+ "T1518": {
+  "name": "Software Discovery",
+  "tactics": [
+   "discovery"
+  ]
+ },
+ "T1518.001": {
+  "name": "Software Discovery: Security Software Discovery",
+  "tactics": [
+   "discovery"
+  ]
+ },
+ "T1543.003": {
+  "name": "Create or Modify System Process: Windows Service",
+  "tactics": [
+   "persistence",
+   "privilege-escalation"
+  ]
+ },
+ "T1546.003": {
+  "name": "Event Triggered Execution: Windows Management Instrumentation Event Subscription",
+  "tactics": [
+   "privilege-escalation",
+   "persistence"
+  ]
+ },
+ "T1546.015": {
+  "name": "Event Triggered Execution: Component Object Model Hijacking",
+  "tactics": [
+   "privilege-escalation",
+   "persistence"
+  ]
+ },
+ "T1547.001": {
+  "name": "Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder",
+  "tactics": [
+   "persistence",
+   "privilege-escalation"
+  ]
+ },
+ "T1548.002": {
+  "name": "Abuse Elevation Control Mechanism: Bypass User Account Control",
+  "tactics": [
+   "privilege-escalation"
+  ]
+ },
+ "T1552.001": {
+  "name": "Unsecured Credentials: Credentials In Files",
+  "tactics": [
+   "credential-access"
+  ]
+ },
+ "T1552.004": {
+  "name": "Unsecured Credentials: Private Keys",
+  "tactics": [
+   "credential-access"
+  ]
+ },
+ "T1558.001": {
+  "name": "Steal or Forge Kerberos Tickets: Golden Ticket",
+  "tactics": [
+   "credential-access"
+  ]
+ },
+ "T1560": {
+  "name": "Archive Collected Data",
+  "tactics": [
+   "collection"
+  ]
+ },
+ "T1560.001": {
+  "name": "Archive Collected Data: Archive via Utility",
+  "tactics": [
+   "collection"
+  ]
+ },
+ "T1564.004": {
+  "name": "Hide Artifacts: NTFS File Attributes",
+  "tactics": [
+   "stealth"
+  ]
+ },
+ "T1567.002": {
+  "name": "Exfiltration Over Web Service: Exfiltration to Cloud Storage",
+  "tactics": [
+   "exfiltration"
+  ]
+ },
+ "T1569.002": {
+  "name": "System Services: Service Execution",
+  "tactics": [
+   "execution"
+  ]
+ },
+ "T1570": {
+  "name": "Lateral Tool Transfer",
+  "tactics": [
+   "lateral-movement"
+  ]
+ },
+ "T1571": {
+  "name": "Non-Standard Port",
+  "tactics": [
+   "command-and-control"
+  ]
+ },
+ "T1620": {
+  "name": "Reflective Code Loading",
+  "tactics": [
+   "stealth"
+  ]
+ }
+}

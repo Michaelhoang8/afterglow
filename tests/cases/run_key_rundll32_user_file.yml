@@ -1,0 +1,21 @@
+rule: run_key_rundll32_user_file
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:55:27.379
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    Details: C:\windows\system32\rundll32.exe C:\Users\dschrute\AppData\Roaming\Microsoft\kxwn.lock,VoidFunc
+    EventID: 13
+    TargetObject: HKU\S-1-5-21-1719095684-3458891352-3955206944-1108\Software\Microsoft\Windows\CurrentVersion\Run\WebCache
+no_match:
+- why: Run key for an installed program
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 13
+    TargetObject: HKU\S-1\Software\Microsoft\Windows\CurrentVersion\Run\Teams
+    Details: C:\Users\a\AppData\Local\Microsoft\Teams\Update.exe --processStart Teams.exe
+- why: rundll32 of a system DLL
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 13
+    TargetObject: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\Vendor
+    Details: rundll32.exe C:\Windows\System32\shell32.dll,Control_RunDLL

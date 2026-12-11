@@ -1,0 +1,11 @@
+rule: local_account_created
+match:
+- source: OTRF APT29 day2, SCRANTON, 2020-05-02 08:18:37.000
+  event:
+    Channel: Security
+    EventID: 4720
+no_match:
+- why: account changed, not created
+  event:
+    Channel: Security
+    EventID: 4738

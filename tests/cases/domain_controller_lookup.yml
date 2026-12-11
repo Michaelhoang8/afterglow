@@ -1,0 +1,27 @@
+rule: domain_controller_lookup
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 08:00:32.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: 'tsapi32'']
+
+
+
+      # aliases to help the PowerView 2.0 transition
+
+      Set-Alias Get-NetForestDomains Get-NetForestDomain
+
+      Set-Alias Get-NetDomainControllers Get-NetDomainController
+
+      Set-Alias Get-NetUserSPNs Get-NetUser
+
+      Set-Alias Invoke-NetUserAdd Add-NetUser
+
+      Set-Alias Invoke'
+no_match:
+- why: looks up the domain name
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: '[System.DirectoryServices.ActiveDirectory.Domain]::GetCurrentDomain().Name'

@@ -1,0 +1,38 @@
+title: Script sweeps the user profile for documents
+id: d9ab987f-789e-519d-853d-badc55593510
+status: experimental
+description: |
+  A script searched the whole user profile for office documents, PDFs and archives by extension: the
+   attacker collecting everything worth stealing in one pass.
+references:
+- https://attack.mitre.org/techniques/T1119/
+- https://attack.mitre.org/techniques/T1005/
+- https://attack.mitre.org/techniques/T1083/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.collection
+- attack.t1119
+- attack.t1005
+- attack.discovery
+- attack.t1083
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - -Include
+    - '*.doc'
+    - '*.pdf'
+  where:
+    ScriptBlockText|contains:
+    - USERPROFILE
+    - ChildItem
+  condition: selection and where
+falsepositives:
+- Backup scripts
+level: medium
+related_steps:
+- 2.A
+- 9.B

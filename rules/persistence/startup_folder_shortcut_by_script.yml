@@ -1,0 +1,25 @@
+title: Script drops a file in a Startup folder
+id: 05265a34-4081-54d6-b7ae-ee0215f162d0
+status: experimental
+description: |
+  PowerShell wrote a file into a Startup folder, so it runs every time someone logs on.
+references:
+- https://attack.mitre.org/techniques/T1547/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.persistence
+- attack.t1547.001
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|contains: \Start Menu\Programs\Startup\
+    Image|endswith: \powershell.exe
+  condition: selection
+falsepositives:
+- Software installers written in PowerShell
+level: high
+related_steps:
+- 5.B

@@ -1,0 +1,31 @@
+title: PowerShell compiles a memory loader (VirtualAlloc via DllImport)
+id: 6909d7c5-9d4c-5eda-bdb7-7bc15e8ba139
+status: experimental
+description: |
+  A script declared Windows memory APIs (VirtualAlloc, CreateThread and friends) through
+   DllImport. That is how PowerShell loads and runs raw machine code in memory, with no file on disk.
+references:
+- https://attack.mitre.org/techniques/T1620/
+- https://attack.mitre.org/techniques/T1106/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.defense-evasion
+- attack.t1620
+- attack.execution
+- attack.t1106
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - DllImport
+    - VirtualAlloc
+  condition: selection
+falsepositives:
+- Some legitimate tooling uses VirtualAlloc from PowerShell (rare)
+level: high
+related_steps:
+- 3.A
+- 3.B

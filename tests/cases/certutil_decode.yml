@@ -1,0 +1,17 @@
+rule: certutil_decode
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:55:26.845
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    CommandLine: '"C:\windows\system32\certutil.exe" -decode blob C:\Users\dschrute\AppData\Roaming\Microsoft\kxwn.lock'
+    EventID: 1
+    Image: C:\Windows\System32\certutil.exe
+no_match:
+- why: certutil dumps a certificate
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\certutil.exe
+    CommandLine: certutil -dump cert.cer
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''

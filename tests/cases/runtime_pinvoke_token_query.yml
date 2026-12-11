@@ -1,0 +1,17 @@
+rule: runtime_pinvoke_token_query
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 08:01:13.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: " )\n\t$DynAssembly = New-Object System.Reflection.AssemblyName('Win32Lib')\n\t$AssemblyBuilder\
+      \ = [AppDomain]::CurrentDomain.DefineDynamicAssembly($DynAssembly, [Reflection.Emit.AssemblyBuilderAccess]::Run)\n\
+      \t$ModuleBuilder = $AssemblyBuilder.DefineDynamicModule('Win ... \n\t$TypeBuilder = $ModuleBuilder.DefineType('Advapi32',\
+      \ 'Public, Class')\n\t$PInvokeMethod = $TypeBuilder.DefineMethod(\n\t\t'GetTokenInformation',\n\t\t[Reflection.MethodAttributes]\
+      \ 'Public, Static',\n\t\t [Int],\n\t\t [Type[]] @([IntPtr],[Int32], [IntPtr],[UInt32],[UInt32"
+no_match:
+- why: emits code without token calls
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: $asm = [AppDomain]::CurrentDomain.DefineDynamicAssembly($n, 'Run')

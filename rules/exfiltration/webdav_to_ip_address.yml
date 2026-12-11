@@ -1,0 +1,27 @@
+title: WebDAV connection to a bare IP address
+id: f884579c-7357-5c93-96f9-a6d6492e0fe1
+status: experimental
+description: |
+  The WebDAV client (davclnt.dll) connected to a share addressed by IP rather than by name. Mapping
+   an attacker's server as a network drive is a quiet way to copy data out.
+references:
+- https://attack.mitre.org/techniques/T1048/003/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.exfiltration
+- attack.t1048.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \rundll32.exe
+    CommandLine|contains: davclnt.dll,DavSetCookie
+    CommandLine|re: DavSetCookie \d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}
+  condition: selection
+falsepositives:
+- Internal WebDAV servers reached by IP
+level: high
+related_steps:
+- 7.B

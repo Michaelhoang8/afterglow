@@ -1,0 +1,15 @@
+rule: mimikatz_in_script
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:58:52.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: o.RedirectStandardOutput = $true; $ProcessInfo.UseShellExecute = $false; $ProcessInfo.Arguments
+      = @("privilege::debug","sekurlsa::logonpasswords","exit"); $Process = New-Object System.Diagnostics.Process;
+      $Process.StartInfo = $ProcessInfo; $Process.S
+no_match:
+- why: mentions credential dumping in a comment
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: '# Defenders: watch for LSASS access, see Sysmon event 10'

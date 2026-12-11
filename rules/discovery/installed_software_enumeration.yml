@@ -1,0 +1,29 @@
+title: Script enumerates installed software from the Uninstall keys
+id: 8e00a835-41b3-51d5-bff3-5dc8f0d360f7
+status: experimental
+description: |
+  A script read the Uninstall registry keys to list installed programs.
+references:
+- https://attack.mitre.org/techniques/T1012/
+- https://attack.mitre.org/techniques/T1518/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.discovery
+- attack.t1012
+- attack.t1518
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains: CurrentVersion\Uninstall
+    ScriptBlockText|contains|all:
+    - function
+    - keys
+  condition: selection
+falsepositives:
+- Inventory and software-management scripts
+level: low
+related_steps:
+- 12.C

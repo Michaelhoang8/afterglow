@@ -1,0 +1,35 @@
+title: PowerShell runs code hidden in a file's alternate data stream
+id: dfb44e96-4497-5bcc-9b6d-df36d15b3c41
+status: experimental
+description: |
+  PowerShell read an NTFS alternate data stream (Get-Content -Stream) and piped it into
+   Invoke-Expression. The visible file is a harmless web page; the stream behind it is the payload.
+references:
+- https://attack.mitre.org/techniques/T1564/004/
+- https://attack.mitre.org/techniques/T1059/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.defense-evasion
+- attack.t1564.004
+- attack.execution
+- attack.t1059.001
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - Get-Content
+    - -Stream
+  run:
+    ScriptBlockText|contains:
+    - '| IEX'
+    - '|IEX'
+    - Invoke-Expression
+  condition: selection and run
+falsepositives:
+- Administrative scripts that read stream metadata (rarely piped to IEX)
+level: high
+related_steps:
+- 11.A

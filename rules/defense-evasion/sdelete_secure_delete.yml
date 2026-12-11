@@ -1,0 +1,30 @@
+title: Files are wiped with SDelete
+id: 945b0737-eecf-5f0a-b6e0-01ccbcf2f18f
+status: experimental
+description: |
+  Sysinternals SDelete overwrote files so they cannot be recovered. Attackers use it to destroy
+   their tools and staged data.
+references:
+- https://attack.mitre.org/techniques/T1070/004/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.defense-evasion
+- attack.t1070.004
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image:
+    Image|endswith:
+    - \sdelete.exe
+    - \sdelete64.exe
+  selection_cmd:
+    CommandLine|contains: sdelete
+  condition: 1 of selection_*
+falsepositives:
+- Administrators securely disposing of data
+level: high
+related_steps:
+- 4.B
+- 9.C

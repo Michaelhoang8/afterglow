@@ -1,0 +1,21 @@
+rule: discovery_bundle
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:04:03.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: "y = $env:TEMP\n                UserName = $env:USERNAME\n                ComputerName = $env:COMPUTERNAME\n\
+      \                UserDomain = $env:USERDOMAIN\n                CurrentPID = $PID\n            }\n\n    $DiscoveryInfo\
+      \ | Format-List\n    \n    $NameSpace ... tyCenter\"\n    foreach ($SecurityCenter in $NameSpace) { \n   \
+      \     Get-WmiObject -Namespace \"root\\$SecurityCenter\" -Class AntiVirusProduct -ErrorAction SilentlyContinue\
+      \ | Select DisplayName, InstanceGuid, PathToSignedProductExe, PathToSignedReportingExe, ProductState, Timestamp\
+      \ | Format-List\n        WmiObject -Namespace \"root\\$SecurityCenter\" -Class FireWallProduct -ErrorAction\
+      \ SilentlyContinue | Select DisplayName, InstanceGuid, PathToSignedProductExe, PathToSignedReportingExe, ProductState,\
+      \ Timestamp | Format-List \n    } \n\n    Gwmi Win32_OperatingSystem | Select Name, OSArchitecture, CSName,\
+      \ BuildNumber, Version | Format-List\n    Invoke-NetUserGetGroups\n    Invoke-NetUserGetLocalGroups\n}"
+no_match:
+- why: checks antivirus only
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-WmiObject -Namespace root\SecurityCenter2 -Class AntiVirusProduct

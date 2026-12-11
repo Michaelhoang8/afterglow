@@ -1,0 +1,31 @@
+title: Screensaver file starts a command shell
+id: 58aa3007-1450-548f-9e4b-e0c63592725e
+status: experimental
+description: |
+  A .scr file launched cmd.exe or PowerShell. Real screensavers draw pictures; they do not open
+   shells. This is the remote-access payload handing the attacker a prompt.
+references:
+- https://attack.mitre.org/techniques/T1059/001/
+- https://attack.mitre.org/techniques/T1059/003/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.execution
+- attack.t1059.001
+- attack.t1059.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: .scr
+    Image|endswith:
+    - \cmd.exe
+    - \powershell.exe
+    - \pwsh.exe
+  condition: selection
+falsepositives:
+- Unlikely
+level: high
+related_steps:
+- 1.B

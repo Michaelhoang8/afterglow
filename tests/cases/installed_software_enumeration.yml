@@ -1,0 +1,17 @@
+rule: installed_software_enumeration
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:56:36.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: "function detectav {\n\t$AntiVirusProducts = Get-WmiObject -Namespace \"root\\SecurityCenter2\"\
+      \ -Class AntiVirusProduct\n\n    $ret = @( ...  New-Object -TypeName PSObject -Property $ht \n    }\n    Return\
+      \ $ret\n} \nfunction software {\n\t$comp = $env:ComputerName\n\t$keys = \"SOFTWARE\\Wow6432Node\\Microsoft\\\
+      Windows\\CurrentVersion\\Uninstall\",\n                   \"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\\
+      Uninstall\"\n\t$type = [Microsoft.Win32.RegistryHive]::Loc"
+no_match:
+- why: one-off uninstall key lookup
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{GUID}

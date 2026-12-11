@@ -1,0 +1,31 @@
+title: rundll32.exe started with no arguments
+id: 3f34b861-f375-5e6d-89bf-25f41162f302
+status: experimental
+description: |
+  rundll32.exe needs a DLL and a function name to do anything. Started bare, it is an empty host
+   process for injected code. Here a newly installed service started it.
+references:
+- https://attack.mitre.org/techniques/T1218/011/
+- https://attack.mitre.org/techniques/T1055/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.defense-evasion
+- attack.t1218.011
+- attack.t1055
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \rundll32.exe
+    CommandLine:
+    - rundll32.exe
+    - '"rundll32.exe"'
+    - C:\Windows\System32\rundll32.exe
+  condition: selection
+falsepositives:
+- None known
+level: high
+related_steps:
+- 10.A

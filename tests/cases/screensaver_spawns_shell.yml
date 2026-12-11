@@ -1,0 +1,25 @@
+rule: screensaver_spawns_shell
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 02:56:04.510
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\cmd.exe
+    ParentImage: C:\ProgramData\victim\â€®cod.3aka3.scr
+no_match:
+- why: shell started from Explorer
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\cmd.exe
+    CommandLine: ''
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''
+- why: screensaver starts a non-shell helper
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\rundll32.exe
+    CommandLine: ''
+    ParentImage: C:\Windows\System32\Bubbles.scr
+    ParentCommandLine: ''

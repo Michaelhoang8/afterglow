@@ -1,0 +1,18 @@
+rule: net_use_cloud_storage
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 08:09:58.145
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    CommandLine: '"C:\windows\system32\net.exe" use y: https://d.docs.live.net/E260BEAE58AE0245 /user:urukhai2020@outlook.com
+      ******'
+    EventID: 1
+    Image: C:\Windows\System32\net.exe
+no_match:
+- why: maps an internal share
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\net.exe
+    CommandLine: 'net use z: \\fileserver\team'
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''

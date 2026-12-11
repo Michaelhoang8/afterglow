@@ -1,0 +1,16 @@
+rule: mimikatz_command_line
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:59:10.752
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    CommandLine: '"m.exe" privilege::debug sekurlsa::logonpasswords exit'
+    EventID: 1
+no_match:
+- why: ordinary debug flag
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Tools\app.exe
+    CommandLine: app.exe --debug --log-level=verbose
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''

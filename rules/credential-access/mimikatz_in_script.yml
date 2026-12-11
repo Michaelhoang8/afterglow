@@ -1,0 +1,33 @@
+title: Mimikatz commands inside a PowerShell script
+id: 33ee030e-22e3-5a68-9dff-99895d49413e
+status: experimental
+description: |
+  A PowerShell script block contains Mimikatz module commands. This covers Mimikatz run through
+   PowerShell remoting, where the command line seen locally is only powershell.exe.
+references:
+- https://attack.mitre.org/techniques/T1003/001/
+- https://attack.mitre.org/techniques/T1558/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.credential-access
+- attack.t1003.001
+- attack.t1558.001
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains:
+    - 'sekurlsa::'
+    - 'lsadump::'
+    - kerberos::golden
+    - kerberos::ptt
+  condition: selection
+falsepositives:
+- None
+level: critical
+related_steps:
+- 14.B
+- 16.D
+- 20.B

@@ -1,0 +1,6 @@
+pySigma==2.4.0
+pySigma-backend-sqlite==2.3.0
+pySigma-pipeline-sysmon==3.0.0
+pySigma-pipeline-windows==3.0.0
+PyYAML>=6
+pytest>=8

@@ -1,0 +1,17 @@
+rule: outlook_mailbox_read
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 08:05:13.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: "# This code was derived from https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1114/Get-Inbox.ps1\n\
+      \nfunction psemail {\n\tAdd-type -assembly \"Microsoft.Office.Interop.Outlook\" | out-null\n\t$olFolders =\
+      \ \"Microsoft.Office.Interop.Outlook.olDefaultFolders\" -as [type]\n\t$outlook = new-object -comobject outlook.application\n\
+      \t$namespace = $outlook.GetNameSpace(\"MAPI\")\n\t$folder = $namespace.getDefaultFolder($olFolders::olFolderInBox)\n\
+      \t$folder.items | Select-Object -Property Subject, ReceivedTime, SenderName, Body\n}"
+no_match:
+- why: sends a mail through Outlook
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: $o = New-Object -ComObject Outlook.Application; $m = $o.CreateItem(0)

@@ -1,0 +1,48 @@
+name: detect
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Rule tests (no dataset needed)
+        run: python -m pytest -q tests/test_rules.py
+      - name: Download and load the APT29 recordings
+        run: python -m afterglow.ingest
+      - name: Run every rule over the recording
+        run: python -m afterglow.report
+      - name: Coverage, false-positive and masking checks
+        run: python -m pytest -q tests/test_dataset.py
+      - name: Published data matches what the rules produce today
+        run: git diff --stat --exit-code site/data/
+
+  pages:
+    needs: rules
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

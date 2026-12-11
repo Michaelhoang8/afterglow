@@ -1,0 +1,51 @@
+title: Program in a user-writable folder calls out on an unusual port
+id: a255c1c6-0d7b-5925-b510-8b4262960bf1
+status: experimental
+description: |
+  A program running from ProgramData, Users or Temp made an outbound connection to a port that is
+   not one of the usual web, mail or directory ports. Implants often talk to their controller on an
+   arbitrary high port.
+references:
+- https://attack.mitre.org/techniques/T1571/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.command-and-control
+- attack.t1571
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    Initiated: 'true'
+    Image|contains:
+    - \ProgramData\
+    - \Users\
+    - \Temp\
+  filter_common_ports:
+    DestinationPort:
+    - 80
+    - 443
+    - 53
+    - 25
+    - 587
+    - 993
+    - 389
+    - 636
+    - 445
+    - 135
+    - 3389
+    - 5985
+    - 5986
+    - 8080
+  filter_teams_onedrive:
+    Image|contains:
+    - \Microsoft\Teams\
+    - \Microsoft\OneDrive\
+  condition: selection and not 1 of filter_*
+falsepositives:
+- Developer tools and games installed per-user
+level: medium
+related_steps:
+- 1.A
+- 8.C

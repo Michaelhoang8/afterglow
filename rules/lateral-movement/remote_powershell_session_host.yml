@@ -1,0 +1,26 @@
+title: Remote PowerShell session runs a program
+id: 8d5291e1-5071-5223-90c4-d62a29a1ba4d
+status: experimental
+description: |
+  wsmprovhost.exe, the process that hosts an incoming PowerShell remoting session, started a
+   program. Someone on another machine is running commands here.
+references:
+- https://attack.mitre.org/techniques/T1021/006/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.lateral-movement
+- attack.t1021.006
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: \wsmprovhost.exe
+  condition: selection
+falsepositives:
+- Administrators managing servers remotely
+level: medium
+related_steps:
+- 16.C
+- 16.D

@@ -1,0 +1,21 @@
+rule: startup_folder_shortcut_by_script
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:04:23.681
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 11
+    Image: C:\windows\system32\WindowsPowerShell\v1.0\powershell.exe
+    TargetFilename: C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\hostui.lnk
+no_match:
+- why: installer writes to Startup
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 11
+    Image: C:\Windows\System32\msiexec.exe
+    TargetFilename: C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\app.lnk
+- why: PowerShell writes to the Desktop
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 11
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    TargetFilename: C:\Users\a\Desktop\notes.txt

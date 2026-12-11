@@ -1,0 +1,15 @@
+rule: reflective_pe_loader
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 08:10:50.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: "AAAAA'\n\t$PEBytes = [System.Convert]::FromBase64String($InputString)\n\t$Args = '-nobanner\
+      \ -accepteula -p ****** ' + $FilePath\n\tInvoke-ReflectivePEInjection -PEBytes $PEBytes -ExeArgs $Args -DoNotZeroMZ\n\
+      }"
+no_match:
+- why: ordinary function
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: function Get-MemoryUsage { Get-Process | Measure-Object WorkingSet -Sum }

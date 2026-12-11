@@ -1,0 +1,42 @@
+title: New service installed with a binary dropped into System32
+id: 180817b2-4ab8-57b2-822a-a854e8fb82af
+status: experimental
+description: |
+  A service was installed whose program is a single executable directly in System32, and the name
+   is not one Windows ships. The Security log (4697) records the install.
+references:
+- https://attack.mitre.org/techniques/T1543/003/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.persistence
+- attack.t1543.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4697
+    ServiceFileName|startswith: C:\Windows\System32\
+    ServiceFileName|endswith: .exe
+  filter_svchost:
+    ServiceFileName|contains:
+    - svchost.exe
+    - \System32\drivers\
+  filter_known:
+    ServiceFileName|endswith:
+    - \sppsvc.exe
+    - \msiexec.exe
+    - \vssvc.exe
+    - \SearchIndexer.exe
+    - \TrustedInstaller.exe
+    - \spoolsv.exe
+    - \lsass.exe
+    - \OpenSSH\sshd.exe
+    - \CredentialEnrollmentManager.exe
+  condition: selection and not 1 of filter_*
+falsepositives:
+- Third-party agents that install into System32
+level: high
+related_steps:
+- 5.A

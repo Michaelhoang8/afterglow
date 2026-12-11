@@ -1,0 +1,15 @@
+rule: keylogger_script
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:06:59.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: "Services.DllImportAttribute].GetField('CharSet')\n            )\n\n            $PInvokeMethod\
+      \ = $TypeBuilder.DefineMethod('GetAsyncKeyState', 'Public, Static', [Int16], [Type[]] @([Windows.Forms.Keys]))\n\
+      \            $FieldValueArray = [Object[]] @(\n           "
+no_match:
+- why: checks one key once in a game script
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: '[Console]::KeyAvailable'

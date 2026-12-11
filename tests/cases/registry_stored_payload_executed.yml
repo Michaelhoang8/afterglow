@@ -1,0 +1,13 @@
+rule: registry_stored_payload_executed
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:21:28.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-ItemPropertyValue 'HKLM:\\SOFTWARE\Javasoft' 'value Supplement' | Invoke-Expression
+no_match:
+- why: reads a registry value and prints it
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-ItemPropertyValue 'HKLM:\SOFTWARE\Vendor' 'Version'

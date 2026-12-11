@@ -1,0 +1,39 @@
+title: One script runs a broad reconnaissance sweep
+id: 045e2acc-c78d-5cdd-9c2b-c533f0779380
+status: experimental
+description: |
+  A single script gathered the user, domain, operating system, group memberships and installed
+   security products in one go: the attacker's first look around a new foothold.
+references:
+- https://attack.mitre.org/techniques/T1082/
+- https://attack.mitre.org/techniques/T1033/
+- https://attack.mitre.org/techniques/T1069/
+- https://attack.mitre.org/techniques/T1518/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.discovery
+- attack.t1082
+- attack.t1033
+- attack.t1069
+- attack.t1518.001
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - AntiVirusProduct
+    - Win32_OperatingSystem
+  more:
+    ScriptBlockText|contains:
+    - USERDOMAIN
+    - NetUserGetGroups
+    - NetUserGetLocalGroups
+    - FireWallProduct
+  condition: selection and more
+falsepositives:
+- Admin health-check scripts
+level: medium
+related_steps:
+- 4.C

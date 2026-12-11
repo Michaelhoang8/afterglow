@@ -1,0 +1,17 @@
+rule: sdelete_secure_delete
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 03:02:04.324
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    CommandLine: '"C:\Program Files\SysinternalsSuite\sdelete64.exe" /accepteula C:\programdata\victim\???cod.3aka3.scr'
+    EventID: 1
+    Image: C:\Program Files\SysinternalsSuite\sdelete64.exe
+no_match:
+- why: ordinary delete
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\cmd.exe
+    CommandLine: cmd /c del C:\temp\old.log
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''

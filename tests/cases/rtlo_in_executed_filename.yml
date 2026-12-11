@@ -1,0 +1,16 @@
+rule: rtlo_in_executed_filename
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 02:55:56.157
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\ProgramData\victim\â€®cod.3aka3.scr
+no_match:
+- why: ordinary Word launch
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE
+    CommandLine: ''
+    ParentImage: C:\Windows\explorer.exe
+    ParentCommandLine: ''

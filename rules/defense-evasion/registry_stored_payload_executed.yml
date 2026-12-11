@@ -1,0 +1,31 @@
+title: Payload read from the registry and executed
+id: b90f39c6-dac3-51e5-b35b-2e8fa3d92202
+status: experimental
+description: |
+  A script read a registry value and piped it straight into Invoke-Expression. The payload lives in
+   the registry, not in a file.
+references:
+- https://attack.mitre.org/techniques/T1112/
+- https://attack.mitre.org/techniques/T1059/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.defense-evasion
+- attack.t1112
+- attack.execution
+- attack.t1059.001
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains: Get-ItemPropertyValue
+    ScriptBlockText|contains|all:
+    - 'HKLM:'
+    - Invoke-Expression
+  condition: selection
+falsepositives:
+- Unusual
+level: high
+related_steps:
+- 10.B

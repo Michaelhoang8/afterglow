@@ -1,0 +1,31 @@
+title: Per-user Folder\shell\open\command key written (UAC bypass)
+id: 5b2d546c-39a5-5b35-a7c3-9c15619f2aa0
+status: experimental
+description: |
+  A process wrote HKCU\Software\Classes\Folder\shell\open\command. When sdclt.exe, which
+   Windows trusts to run elevated without a prompt, opens a folder, it runs whatever that key says:
+   the attacker's command, with administrator rights and no UAC prompt.
+references:
+- https://attack.mitre.org/techniques/T1548/002/
+- https://attack.mitre.org/techniques/T1546/015/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.privilege-escalation
+- attack.t1548.002
+- attack.defense-evasion
+- attack.t1546.015
+logsource:
+  category: registry_event
+  product: windows
+detection:
+  selection:
+    TargetObject|contains: _Classes\Folder\shell\open\command
+  condition: selection
+falsepositives:
+- Software that registers a custom folder handler for one user (rare)
+level: high
+related_steps:
+- 3.B
+- 3.C
+- 14.A

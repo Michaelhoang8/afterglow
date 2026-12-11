@@ -1,0 +1,21 @@
+rule: temp_program_drops_executables
+match:
+- source: OTRF APT29 day1, NASHUA, 2020-05-02 03:15:31.530
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 11
+    Image: C:\Windows\Temp\python.exe
+    TargetFilename: C:\Windows\Temp\Rar.exe
+no_match:
+- why: Temp program writes a log
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 11
+    Image: C:\Windows\Temp\setup.exe
+    TargetFilename: C:\Windows\Temp\setup.log
+- why: Program Files app writes an exe
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 11
+    Image: C:\Program Files\Vendor\updater.exe
+    TargetFilename: C:\Program Files\Vendor\app.exe

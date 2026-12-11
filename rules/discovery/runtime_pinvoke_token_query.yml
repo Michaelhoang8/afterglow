@@ -1,0 +1,31 @@
+title: Script builds a native call at runtime to read its access token
+id: c85d2087-bea9-5ca2-946f-10cad08a3e2f
+status: experimental
+description: |
+  A script used Reflection.Emit (DefineDynamicAssembly) to declare GetTokenInformation on the fly and
+   read its own access token: the user and domain security identifiers. Building the call at runtime
+   keeps the usual DllImport text out of the script.
+references:
+- https://attack.mitre.org/techniques/T1033/
+- https://attack.mitre.org/techniques/T1106/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.discovery
+- attack.t1033
+- attack.execution
+- attack.t1106
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - DefineDynamicAssembly
+    - GetTokenInformation
+  condition: selection
+falsepositives:
+- Security tooling written in PowerShell
+level: medium
+related_steps:
+- 16.B

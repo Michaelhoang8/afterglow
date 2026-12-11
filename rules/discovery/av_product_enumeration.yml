@@ -1,0 +1,27 @@
+title: Script lists installed antivirus products
+id: 7cad85d3-9396-553d-99e9-a57f010ee117
+status: experimental
+description: |
+  A script queried root\SecurityCenter2 for AntiVirusProduct: the attacker checking which security
+   software is installed before going further.
+references:
+- https://attack.mitre.org/techniques/T1518/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.discovery
+- attack.t1518.001
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - SecurityCenter2
+    - AntiVirusProduct
+  condition: selection
+falsepositives:
+- Inventory scripts
+level: medium
+related_steps:
+- 12.B

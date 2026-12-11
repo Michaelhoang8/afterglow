@@ -1,0 +1,42 @@
+title: Host reconnaissance through Windows API calls from PowerShell
+id: 4450803d-6bc3-5180-af59-b385067051fe
+status: experimental
+description: |
+  A script called Windows APIs directly to learn the computer name, domain, current user or running
+   processes (GetComputerNameEx, NetWkstaGetInfo, GetUserNameEx, CreateToolhelp32Snapshot). Calling
+   the API instead of a command keeps the activity out of command-line logs.
+references:
+- https://attack.mitre.org/techniques/T1082/
+- https://attack.mitre.org/techniques/T1033/
+- https://attack.mitre.org/techniques/T1057/
+- https://attack.mitre.org/techniques/T1106/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.discovery
+- attack.t1082
+- attack.t1033
+- attack.t1057
+- attack.execution
+- attack.t1106
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains: DllImport
+  api:
+    ScriptBlockText|contains:
+    - GetComputerNameEx
+    - NetWkstaGetInfo
+    - GetUserNameEx
+    - CreateToolhelp32Snapshot
+  condition: selection and api
+falsepositives:
+- Diagnostic scripts
+level: medium
+related_steps:
+- 13.A
+- 13.B
+- 13.C
+- 13.D

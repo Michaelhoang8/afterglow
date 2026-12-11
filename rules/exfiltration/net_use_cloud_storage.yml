@@ -1,0 +1,32 @@
+title: Network drive mapped to cloud storage with a typed password
+id: e19432bb-3acf-59a1-8f69-58848d1d06a6
+status: experimental
+description: |
+  net use mapped a drive letter to a cloud storage address (OneDrive's WebDAV endpoint) with an
+   account and password on the command line, to copy files to an outside account.
+references:
+- https://attack.mitre.org/techniques/T1567/002/
+- https://attack.mitre.org/techniques/T1102/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.exfiltration
+- attack.t1567.002
+- attack.command-and-control
+- attack.t1102
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: \net.exe
+    CommandLine|contains|all:
+    - ' use '
+    - https://
+    - '/user:'
+  condition: selection
+falsepositives:
+- Users mapping their own cloud drives from the command line
+level: high
+related_steps:
+- 18.A

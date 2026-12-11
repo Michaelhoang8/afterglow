@@ -1,0 +1,29 @@
+title: Script zips a folder under Windows\Temp for staging
+id: 4584eb03-d5ba-54cf-be10-7a14228cffc3
+status: experimental
+description: |
+  A script compressed a folder in C:\Windows\Temp into an archive: collected data being packed
+   before it leaves.
+references:
+- https://attack.mitre.org/techniques/T1074/001/
+- https://attack.mitre.org/techniques/T1560/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.collection
+- attack.t1074.001
+- attack.t1560
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains: C:\Windows\Temp\
+    ScriptBlockText|contains|all:
+    - 'zip '
+  condition: selection
+falsepositives:
+- Installer scripts
+level: medium
+related_steps:
+- 17.C

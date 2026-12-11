@@ -1,0 +1,28 @@
+title: Script exports certificates with their private keys
+id: 07152dd0-e196-5359-a1b8-5dbf1a8ffea3
+status: experimental
+description: |
+  A script walked the certificate store and exported certificates to .pfx files, private keys
+   included.
+references:
+- https://attack.mitre.org/techniques/T1552/004/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.credential-access
+- attack.t1552.004
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains:
+    - Export-PfxCertificate
+    - X509ContentType]::Pfx
+    - Get-PrivateKeys
+  condition: selection
+falsepositives:
+- Certificate backup scripts
+level: high
+related_steps:
+- 6.B

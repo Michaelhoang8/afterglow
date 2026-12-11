@@ -1,0 +1,18 @@
+rule: sdclt_elevated_child
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 02:58:44.325
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    ParentCommandLine: '"C:\Windows\System32\control.exe"  /name Microsoft.BackupAndRestoreCenter'
+    ParentImage: C:\Windows\System32\control.exe
+no_match:
+- why: Control Panel opens PowerShell normally
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    CommandLine: powershell
+    ParentImage: C:\Windows\System32\control.exe
+    ParentCommandLine: '"C:\Windows\System32\control.exe" /name Microsoft.System'

@@ -1,0 +1,17 @@
+rule: psexec_service_runs_temp_binary
+match:
+- source: OTRF APT29 day1, NASHUA, 2020-05-02 03:11:40.213
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\Temp\python.exe
+    ParentImage: C:\Windows\PSEXESVC.exe
+no_match:
+- why: PsExec service runs a system tool
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+    Image: C:\Windows\System32\cmd.exe
+    CommandLine: cmd
+    ParentImage: C:\Windows\PSEXESVC.exe
+    ParentCommandLine: ''

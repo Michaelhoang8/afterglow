@@ -1,0 +1,27 @@
+title: PowerShell changes a file's creation time (timestomping)
+id: 6ca87e00-fd84-5a2c-9676-e5b2f07d20b6
+status: experimental
+description: |
+  Sysmon saw PowerShell change a file's creation timestamp. Backdating a payload makes it blend in
+   with old system files in a timeline.
+references:
+- https://attack.mitre.org/techniques/T1070/006/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.defense-evasion
+- attack.t1070.006
+logsource:
+  category: file_change
+  product: windows
+detection:
+  selection:
+    Image|endswith: \powershell.exe
+  filter_recent:
+    TargetFilename|contains: \Recent\CustomDestinations\
+  condition: selection and not filter_recent
+falsepositives:
+- Backup and sync scripts that preserve timestamps
+level: medium
+related_steps:
+- 12.A

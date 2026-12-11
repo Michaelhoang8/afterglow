@@ -1,0 +1,27 @@
+title: PowerShell rebuilds code from the pixels of an image
+id: 78afa669-1c5a-56a5-86b6-d04567f2fb9e
+status: experimental
+description: |
+  A script opened a picture with System.Drawing.Bitmap and read its pixels back into bytes. The PNG
+   is real, but a payload is hidden in its colour values (steganography).
+references:
+- https://attack.mitre.org/techniques/T1027/003/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.defense-evasion
+- attack.t1027.003
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - System.Drawing.Bitmap
+    - GetPixel
+  condition: selection
+falsepositives:
+- Image-processing scripts
+level: high
+related_steps:
+- 3.A

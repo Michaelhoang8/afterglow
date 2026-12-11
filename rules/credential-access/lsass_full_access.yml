@@ -1,0 +1,45 @@
+title: Process opens LSASS with read access to its memory
+id: 5c08cb8a-bd5a-5d2f-ae96-4c404f553883
+status: experimental
+description: |
+  A process outside the usual Windows and security services opened lsass.exe, which holds logged-on
+   users' credentials, with rights that let it read that memory. This is what Mimikatz and similar
+   tools do.
+references:
+- https://attack.mitre.org/techniques/T1003/001/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.credential-access
+- attack.t1003.001
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    TargetImage|endswith: \lsass.exe
+    GrantedAccess:
+    - '0x1010'
+    - '0x1410'
+    - '0x1438'
+    - '0x143a'
+    - '0x1fffff'
+    - '0x1f3fff'
+    - '0x1f1fff'
+  filter_system:
+    SourceImage|startswith:
+    - C:\Windows\system32\lsass.exe
+    - C:\Windows\system32\wbem\
+    - C:\Windows\system32\svchost.exe
+    - C:\Windows\system32\wininit.exe
+    - C:\Windows\system32\csrss.exe
+    - C:\Program Files\Windows Defender\
+    - C:\ProgramData\Microsoft\Windows Defender\
+  condition: selection and not filter_system
+falsepositives:
+- Endpoint security products not listed in the filter
+level: critical
+related_steps:
+- 6.C
+- 14.B
+- 16.D

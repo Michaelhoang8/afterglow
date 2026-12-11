@@ -1,0 +1,18 @@
+rule: uac_bypass_folder_shell_hijack
+match:
+- source: OTRF APT29 day1, SCRANTON, 2020-05-02 02:57:18.306
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 12
+    TargetObject: HKU\S-1-5-21-1830255721-3727074217-2423397540-1107_Classes\Folder\shell\open\command
+no_match:
+- why: machine-wide folder handler (HKLM)
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 13
+    TargetObject: HKLM\SOFTWARE\Classes\Folder\shell\open\command
+- why: per-user file association
+  event:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 13
+    TargetObject: HKU\S-1-5-21-1_Classes\.txt\shell\open\command

@@ -1,0 +1,15 @@
+rule: av_product_enumeration
+match:
+- source: OTRF APT29 day2, UTICA, 2020-05-02 07:56:36.000
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: "function detectav {\n\t$AntiVirusProducts = Get-WmiObject -Namespace \"root\\SecurityCenter2\"\
+      \ -Class AntiVirusProduct\n\n    $ret = @()\n    foreach($AntiVirusProduct in $AntiVirusProducts){\n\n   \
+      \     #Create hash-ta"
+no_match:
+- why: asks for the firewall state
+  event:
+    Channel: Microsoft-Windows-PowerShell/Operational
+    EventID: 4104
+    ScriptBlockText: Get-NetFirewallProfile | Select Name, Enabled

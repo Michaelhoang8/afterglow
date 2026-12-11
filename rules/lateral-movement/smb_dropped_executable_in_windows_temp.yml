@@ -1,0 +1,29 @@
+title: Program copied into Windows\Temp over the network
+id: 4d695f1f-97f4-53ce-bdf2-fbb9b66b4c42
+status: experimental
+description: |
+  The kernel ("System") wrote an executable into C:\Windows\Temp. Files written by System like this
+   arrive over an administrative share from another computer: a remote copy, often PsExec's first step.
+references:
+- https://attack.mitre.org/techniques/T1570/
+- https://attack.mitre.org/techniques/T1021/002/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.lateral-movement
+- attack.t1570
+- attack.t1021.002
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    Image: System
+    TargetFilename|startswith: C:\Windows\Temp\
+    TargetFilename|endswith: .exe
+  condition: selection
+falsepositives:
+- Software deployment over admin shares
+level: medium
+related_steps:
+- 8.B

@@ -1,0 +1,29 @@
+title: Backup and Restore (sdclt) launches PowerShell
+id: ecf3a407-9380-5f7c-951f-5012884ee63e
+status: experimental
+description: |
+  sdclt.exe opened the Backup and Restore control panel, and that control panel started PowerShell.
+   This is the hijacked folder handler firing: the payload is now running elevated.
+references:
+- https://attack.mitre.org/techniques/T1548/002/
+author: Michael Hoang
+date: '2026-12-11'
+tags:
+- attack.privilege-escalation
+- attack.t1548.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: \control.exe
+    Image|endswith: \powershell.exe
+  sdclt:
+    ParentCommandLine|contains: BackupAndRestoreCenter
+  condition: selection and sdclt
+falsepositives:
+- None known
+level: critical
+related_steps:
+- 3.B
+- 14.A
